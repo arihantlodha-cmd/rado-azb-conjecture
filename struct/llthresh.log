@@ -1,0 +1,11 @@
+D=4: SAT for T in []..[] (0 values); T* = None = 0.00 D
+D=5: SAT for T in [11, 12, 13]..[16, 17, 18] (8 values); T* = 18 = 3.60 D
+D=6: SAT for T in [11, 12, 13]..[18, 19, 20] (10 values); T* = 20 = 3.33 D
+D=7: SAT for T in [11, 12, 13]..[22, 23, 24] (14 values); T* = 24 = 3.43 D
+D=8: SAT for T in [11, 12, 13]..[24, 25, 26] (16 values); T* = 26 = 3.25 D
+D=9: SAT for T in [11, 12, 13]..[27, 28, 29] (19 values); T* = 29 = 3.22 D
+D=10: SAT for T in [12, 13, 14]..[30, 31, 32] (21 values); T* = 32 = 3.20 D
+D=11: SAT for T in [11, 13, 14]..[33, 34, 35] (24 values); T* = 35 = 3.18 D
+D=12: SAT for T in [11, 12, 13]..[36, 37, 38] (28 values); T* = 38 = 3.17 D
+D=13: SAT for T in [11, 12, 13]..[39, 40, 41] (31 values); T* = 41 = 3.15 D
+D=14: SAT for T in [12, 13, 14]..[42, 43, 44] (33 values); T* = 44 = 3.14 D

@@ -1,0 +1,81 @@
+\section{Large $D$}\label{sec:large}
+
+Throughout this section $\chi$ is a good 3-colouring of $[1,N]$, and $D<M$ by Theorem~\ref{thm:DM}. Let $K=D-1$, so that $\psi$ is a good colouring of $[1,K]$ that uses exactly two colours.
+Let $c=\psi(b)$, let $c'$ be the other colour used on $[1,K]$, and let $c_2=\psi(D)$.
+Write $A_k=f^{-1}(k)\subseteq[0,L]$ and $C=\{u\le K:\psi(u)=c\}$.
+
+\paragraph{Lines.} For $1\le r\le a$ let $\ell_r=\{r+aj:\ j\ge0,\ r+aj\le K\}$; the \emph{position} of $r+aj$ is $j$.
+The length of $\ell_r$ is $\lambda_r\in\{\lambda-1,\lambda\}$, where $\lambda=\lfloor (K-1)/a\rfloor+1$.
+Let $p=\min\{d:\ bd\le K,\ \psi(bd)=c'\}$ (or $p=\infty$). Then $p\ge2$, and $\psi(bd)=c$ for $d<p$.
+Two elements of a line at positions $i<j$, with $d=j-i$, form the solution $(bd,\,r+ai,\,r+aj)$, and $bd\le b(\lambda-1)<K$. Hence:
+\begin{itemize}
+\item[(R1)] two elements of $C$ on one line are at position distance at least $p$;
+\item[(R2)] if position $i$ of a line has colour $c'$ and position $i+p$ exists, then position $i+p$ has colour $c$.
+\end{itemize}
+
+\begin{lemma}\label{lem:S}
+Suppose $\lambda\ge5$.
+\begin{enumerate}
+\item[(a)] $p\ge\lambda-2$. Every line meets $C$ in at most two elements, so $|C|\le 2a$.
+\item[(b)] If some $d<p$ has $bd>a$, then $p\ge\lambda_r$ for the line $\ell_r$ containing $bd$. In particular $p\ge\lambda-1$.
+\item[(c)] Suppose $p\ge\lambda-1$ and $d<p$. If $bd>a$, the line through $bd$ meets $C$ only in $bd$. If $bd<a$, the line through $bd$ meets $C$ in $bd$ and in at most one element of $(K-a,K]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Work on $\ell_1$, which has length $\lambda$, and suppose $p\le\lambda-3$. By (R1), each of the windows of positions $[0,p-1]$ and $[p,2p-1]$ contains at most one element of $C$.
+The first $\min(p,\lambda-p)$ positions therefore include at least $\min(p,\lambda-p)-1$ positions of colour $c'$. By (R2) these force distinct elements of $C$ in $[p,2p-1]$.
+Hence $\min(p,\lambda-p)\le2$, and since $\lambda-p\ge3$ we get $p=2$.
+With $p=2$, adjacent positions are not both in $C$, and $c'$ at $i$ forces $c$ at $i+2$. If position $0$ has colour $c'$, then $2$ is in $C$, so $1$ and $3$ have colour $c'$, and $1$ forces $c$ at $3$.
+If position $0$ is in $C$, then $1$ has colour $c'$, so $3\in C$, so $2$ has colour $c'$, so $4\in C$, adjacent to $3$. Both cases are contradictions, so $p\ge\lambda-2$.
+Three elements of $C$ on a line would span at least $2p\ge2\lambda-4>\lambda-1$ positions.
+
+(b) Write $bd=r+aj$. Then $j\ge1$, and $aj<bd$ gives $j<d<p$. Position $0$ of $\ell_r$ is at distance $j<p$ from $bd\in C$, so by (R1) it has colour $c'$.
+If $p\le\lambda_r-1$, then (R2) puts an element of $C$ at position $p$, at distance $p-j\in(0,p)$ from $bd$, contrary to (R1). So $p\ge\lambda_r\ge\lambda-1$.
+
+(c) If $bd>a$, then by (b) the line through $bd$ has length at most $p$, so by (R1) it contains no other element of $C$.
+If $bd<a$, then $bd$ is at position $0$, and another element of $C$ on its line must be at position at least $p\ge\lambda-1$. Elements at position $\lambda-1$ exceed $K-a$.
+\end{proof}
+
+\begin{theorem}\label{thm:large}
+If $a\ge 36$, then $D<9a$.
+\end{theorem}
+\begin{proof}
+Suppose $9a\le D\le M-1$; we derive a contradiction in each of two ranges.
+
+\emph{Middle range: the counting argument.} Let $s=\min(D,\,L+1-D)$. The pairs $\{i,i+D\}$, $0\le i<s$, are disjoint and lie in $[0,L]$. No pair lies inside $A_{c_2}$, by (P) and $\psi(D)=c_2$.
+So $I_1=[0,s)$ and $I_2=[D,D+s)$ together contain at least $s$ elements of $A_c\cup A_{c'}$.
+Let $I$ be an interval of $s$ consecutive positions. Every distance $\delta$ inside $I$ satisfies $\delta\le s-1\le K$, so $\psi(\delta)\in\{c,c'\}$.
+If $x<y$ both lie in $A_{c'}\cap I$, then $\psi(y-x)\ne c'$ by (P), so $y-x\in C$. Hence $A_{c'}\cap I\subseteq \min(A_{c'}\cap I)+(C\cup\{0\})$, and
+$|A_{c'}\cap I|\le|C|+1\le2a+1$ by Lemma~\ref{lem:S}(a).
+If $x<y$ both lie in $A_c\cap I$ and $y-x=bd$, then $\psi(bd)\ne c$, so $d\ge p$. Thus in each residue class modulo $b$, the elements of $A_c\cap I$ are at least $pb$ apart, and
+$|A_c\cap I|\le b\lceil\lceil s/b\rceil/p\rceil$. With $p\ge\lambda-2$, we obtain a contradiction whenever
+\begin{equation}\label{eq:middle}
+s>2\bigl(b\lceil\lceil s/b\rceil/(\lambda-2)\rceil+2a+1\bigr).
+\end{equation}
+
+\emph{Near range: the pigeonhole argument.} Assume that $\lambda-3\ge\lfloor a/b\rfloor+1$ and $b(a+1)\le K$.
+By Lemma~\ref{lem:S}(a) we have $p\ge\lambda-2>\lfloor a/b\rfloor+1$. Then Lemma~\ref{lem:S}(b) with $d=\lfloor a/b\rfloor+1$ gives $p\ge\lambda-1$.
+Also $p\le a$: otherwise $b$ and $b(a+1)$ are elements of $C$ on one line at position distance $b<p$.
+So the elements $bd$, $d<p$, lie on $p-1$ distinct lines. The remaining $a-p+1\le a-\lambda+2$ \emph{free} lines contain a set $F$ of at most $2(a-\lambda+2)$ elements of $C$.
+By Lemma~\ref{lem:S}(c), we have $C\subseteq\{bd:d<p\}\cup F\cup(K-a,K]$.
+
+We claim that $f(x)\ne c'$ for $x\in\{0,b,2b,D,D+b,D+2b\}$. To show this for $x$, it suffices to find an owner position $q=j_1+bm$ with $u_1+am\le K$,
+$u_1+am\notin C$ and $|x-q|\notin C$: then $f(q)=\psi(u_1+am)=c'$ by (I), while $\psi(|x-q|)=c'$, so (P) gives $f(x)\ne c'$.
+The owner values $u_1+am$ all lie on $\ell_{u_1}$, so at most two values of $m$ have $u_1+am\in C$.
+\begin{itemize}
+\item $x=kb$, $k\le2$: take $2\le m\le|F|+5$. The distance $j_1+b(m-k)$ is not divisible by $b$, and if it is at most $K-a$ then it can lie in $C$ only if it lies in $F$. At most $|F|+2$ of the $|F|+4$ values of $m$ fail.
+\item $x=D+kb$: take $k+\lceil (a+1)/b\rceil\le m\le\lfloor (K-u_1)/a\rfloor$. The distance $D-j_1-b(m-k)$ lies in $[1,K-a]$ as long as $D>j_1+b(a+1)$. It can lie in $C$ only if it lies in $F$, or it equals $bd$ with $d<p\le a$. The second case requires $b\mid D-j_1$, and then it happens for at most $\max\bigl(0,\,2a+1-(D-j_1)/b\bigr)$ values of $m$.
+\end{itemize}
+Given the claim, each pair $\{kb,\,D+kb\}$, $k=0,1,2$, contains a position of colour $c$, because it is not inside $A_{c_2}$. But $\psi(b)=\psi(2b)=c$ since $p\ge3$, so at most one of $0,b,2b$ and at most one of $D,D+b,D+2b$ has colour $c$. This is a contradiction.
+
+\emph{Bookkeeping.} For a given $(a,b,D)$ the near-range argument applies when the side conditions hold and the counts leave a valid $m$ in each case.
+We checked by computer that for every admissible pair with $36\le a\le 120$ and every $D\in[9a,M-1]$, either \eqref{eq:middle} or the near-range argument applies (script \texttt{thresh.py}).
+For $a\ge84$ the same follows from the closed-form estimates below. For $9a\le D\le M-9a$: $s\ge9a$, $\lambda\ge9$, and $b\lceil\lceil s/b\rceil/7\rceil\le (s+b)/7+b$, so \eqref{eq:middle} holds because $17a>16b+14$.
+For $M-9a<D<M$: $\lambda\ge a-8$, $|F|\le20$, and the number of admissible $m$ in the second case is at least $a-10-\lceil(a+1)/b\rceil$. This exceeds the number of failures $22+\max(0,2a+2-(a^2-8a)/b)$.
+The latter inequality holds for all admissible pairs with $84\le a\le2\cdot10^4$ by direct check. For larger $a$ it holds because $b<0.62a+1$ makes the left side at least $a/2-12$ and the right side at most $0.39a+37$.
+\end{proof}
+
+\begin{remark}
+In the range $36\le a\le120$ the same check succeeds with $8a$ in place of $9a$, but not with $7.5a$.
+\end{remark}
+

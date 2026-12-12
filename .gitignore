@@ -1,0 +1,9 @@
+.lake/
+__pycache__/
+*.pyc
+.DS_Store
+*.lrat
+*.lrat.gz
+*.cnf
+*.aux
+*.out

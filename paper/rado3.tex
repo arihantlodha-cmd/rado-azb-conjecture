@@ -1,0 +1,464 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable}
+\usepackage[hidelinks]{hyperref}
+\input{verified_stats.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+
+\title{Three-colour Rado numbers for $ax+by=bz$:\\ a one-line reduction, a partial proof, and formally verified values}
+\author{Arihant Lodha}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For coprime integers $a>b\ge 3$ with $a^2+a+b>b^2+ab$, Ahmed, Zaman and Bright conjectured that the
+3-colour Rado number of $ax+by=bz$ is $N(a,b)=a^3+a^2+(2b+1)a+1$, and observed the same formula for $b=2$.
+They established the lower bound, and the matching upper bound was known only from SAT computations.
+We show that the upper bound follows from the unsatisfiability of a restricted instance on only
+$2a^2+O(b)$ integers: the multiples $b,2b,\dots,b(a^2+a+1)$ together with the residue class $1 \bmod a$.
+Using this reduction we formally verify, in Lean~4, that $R_3(ax+by=bz)=N(a,b)$ for all \nverified{} admissible
+pairs with $4\le a\le \amaxverified$ (all $b\ge2$, the single exception being $(a,b)=(5,2)$). The lower bound is
+formalised once for all admissible pairs, and each upper bound is an LRAT certificate checked by the verified checker in Lean's standard library.
+We also make progress on the general case. Let $D$ be the first $u$ for which the colours of $b,2b,\dots,bu$ use all three colours.
+We prove the upper bound by hand when $D$ is as large as possible, namely $D=a^2+a+1$, and
+for every $a\ge 36$ we prove it whenever $D\ge 4.5a$. The conjecture is thereby reduced to colourings in which the third colour
+appears early among the multiples of $b$, and for $a\ge29$ we reduce that case to a statement about windows of 3-colourings which involves only $D$ and which we test by SAT for $D\le18$.
+\end{abstract}
+
+\section{Introduction}
+
+For an equation $E$ and $k\ge1$, the \emph{Rado number} $R_k(E)$ is the least $n$ such that every $k$-colouring of
+$[1,n]=\{1,\dots,n\}$ contains a monochromatic solution of $E$. Solutions need not consist of distinct integers; this
+is the convention used for the values below (Remark~\ref{rem:distinct}).
+
+Ahmed, Zaman and Bright~\cite{AZB} studied $k=3$ and the equation
+\begin{equation}\label{eq:E}
+  ax+by=bz .
+\end{equation}
+\begin{conjecture}[{\cite[Conjecture~1.1]{AZB}}]\label{conj}
+Let $a>b\ge 3$ be coprime with $a^2+a+b>b^2+ab$. Then $R_3(ax+by=bz)=N(a,b):=a^3+a^2+(2b+1)a+1$.
+\end{conjecture}
+They prove $R_3\ge N(a,b)$, compute many values with SAT solvers (for $a\le 30$, $b\le 15$), and observe that
+$R_3(ax+2y=2z)=a^3+a^2+5a+1$ for odd $a$ in the computed range $7\le a\le 30$. No general upper bound is known.
+
+Equation~\eqref{eq:E} is $a x=b(z-y)$, so it belongs to the family $a'(x-y)=b'z$ with $a'=b<b'=a$.
+For the opposite regime $a'\ge b'+2$, Chang, De Loera and Wesley proved $R_3(a'(x-y)=b'z)=a'^3$ with a fixed symbolic set of polynomial
+integers, whose unsatisfiability is checked once for all parameters~\cite{CDW,Wesley}. That method does not seem to apply here:
+in our regime the minimal unsatisfiable subsets of the SAT instances grow linearly with $a$ (for $b=3$ they have
+$49,61,68,82,88,106,126$ elements for $a=5,\dots,14$), whereas in the regime of~\cite{CDW} they stay bounded. A proof for all $a$ therefore needs an argument by structure or by induction. Sections~\ref{sec:two} and~\ref{sec:large} give such an argument for part of the problem.
+Throughout, call a pair $(a,b)$ \emph{admissible} if $a>b\ge2$, $\gcd(a,b)=1$ and $a^2+a+b>b^2+ab$.
+
+\paragraph{Results.}
+\begin{enumerate}
+\item (Section~\ref{sec:lower}.) A Lean~4 proof of $R_3\ge N(a,b)$ for every admissible pair, including $b=2$.
+\item (Section~\ref{sec:reduction}.) The upper bound $R_3\le N(a,b)$ follows from the non-existence of a good
+3-colouring of the set $E(a,b)=\{bu:1\le u\le M\}\cup\{1+aj:0\le j\le M+2b\}$, where $M=a^2+a+1$. This set has
+$2M+O(b)$ elements, against $N(a,b)\sim a^3$.
+\item (Section~\ref{sec:verified}.) Lean-checked exact values $R_3=N(a,b)$ for all admissible $(a,b)$ with $4\le a\le \amaxverified$
+other than $(5,2)$.
+\item (Sections~\ref{sec:two}--\ref{sec:large}.) Write $\psi(u)$ for the colour of $bu$ and let $D$ be the least $u$ such that
+$\psi$ uses three colours on $[1,u]$. We show $D\le M$, prove the upper bound when $D=M$, and prove it for all
+$a\ge 36$ whenever $D\ge 4.5a$.
+\item (Section~\ref{sec:rigid}.) Stretches on which the colours of $1+aj$ take only two values have length less than $\max(3D-2,\,2D+2a+2)$, and less than $2D+a$ when $D\ge2a+4$.
+With this, the remaining case $D<4.5a$ follows for $a\ge29$ from a statement about 3-colourings that involves only $D$ (Conjecture~\ref{conj:window}), which we test by SAT for $D\le18$. A related rigidity statement (Conjecture~\ref{conj:rigid}) gives $a\ge38$. A weak form of a third statement (Conjecture~\ref{conj:light}) would settle every remaining case.
+\end{enumerate}
+
+\section{Preliminaries}
+
+Fix an admissible pair $(a,b)$ and put $M=a^2+a+1$, $N=N(a,b)$, $L=M+2b$. Note $N=1+aL$.
+Since $\gcd(a,b)=1$, every solution of \eqref{eq:E} has $b\mid x$; writing $x=bu$, the solutions are exactly the triples
+\[ (bu,\; y,\; y+au), \qquad u,y\ge 1 . \]
+A colouring is \emph{good} on a set $S$ if no such triple with all three entries in $S$ is monochromatic.
+Let $u_1\in[1,a-1]$ be the inverse of $b$ modulo $a$ and $j_1=(bu_1-1)/a\in[1,b-1]$.
+
+Given a good 3-colouring $\chi$ of $[1,N]$ define
+\[ \psi(u)=\chi(bu)\ (1\le u\le M),\qquad f(j)=\chi(1+aj)\ (0\le j\le L). \]
+Then:
+\begin{itemize}
+\item[(G)] $\psi$ is good for \eqref{eq:E} on $[1,M]$ (the triple $(b\cdot bw,bv,bv+abw)$ corresponds to $(bw,v,v+aw)$);
+\item[(P)] if $0\le i<j\le L$ and $j-i\le M$ then $f(i)=f(j)=\psi(j-i)$ is impossible (triple $(b(j-i),1+ai,1+aj)$);
+\item[(I)] $f(j_1+bm)=\psi(u_1+am)$ whenever $u_1+am\le M$, since $1+a(j_1+bm)=b(u_1+am)$.
+\end{itemize}
+We call the positions $j_1+bm$ \emph{owner positions}. Within the set $E(a,b)$, conditions (G), (P), (I) are all the solutions of \eqref{eq:E}
+with every entry in $E(a,b)$.
+
+\section{The lower bound, formalised}\label{sec:lower}
+
+\begin{theorem}\label{thm:lower}
+For every admissible $(a,b)$ there is a good 3-colouring of $[1,N-1]$.
+\end{theorem}
+A colouring of this kind is given in~\cite{AZB}; we record the version that we formalised. For $1\le t\le N-1$ let $T=a^3+a^2+ab+a+1$ and
+\[ \chi(t)=\begin{cases}
+0 & t\ge T,\\
+0 & b\nmid t,\ t<ab,\\
+2 & b\nmid t,\ ab\le t<T,\\
+0 & b^2\mid t,\ t\le ab^2,\\
+1 & b\mid t,\ \text{not the previous case},\ t\le b(a^2+a),\\
+2 & \text{otherwise.}
+\end{cases} \]
+The Lean statement is \texttt{Rado.rado3\_lower} in \texttt{Radolean/Lower.lean}:
+for all $a,b$ with $2\le b<a$, $\gcd(a,b)=1$ and $b^2+ab<a^2+a+b$ the colouring has values in $\{0,1,2\}$ and has
+no monochromatic solution in $[1,N-1]$. It depends only on the standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\section{A one-line reduction for the upper bound}\label{sec:reduction}
+
+\begin{theorem}\label{thm:reduction}
+If $E(a,b)=\{bu:1\le u\le M\}\cup\{1+aj:0\le j\le L\}$ admits no good 3-colouring, then $R_3(ax+by=bz)\le N$.
+\end{theorem}
+\begin{proof}
+$E(a,b)\subseteq[1,N]$, because $bM\le aM<N$ and $1+aL=N$. A good colouring of $[1,N]$ restricts to a good colouring of $E(a,b)$.
+\end{proof}
+The restricted instance has $3|E(a,b)|\approx 6a^2$ Boolean variables. The full instance on $[1,N]$ has about $3a^3$.
+Empirically, every admissible pair with $4\le a\le 60$ other than $(5,2)$ gives an unsatisfiable instance, solved in seconds by CaDiCaL.
+The pairs $(3,2)$ and $(5,2)$ do not: for these, $N$ is not the Rado number.
+
+\begin{remark}\label{rem:distinct}
+For a few pairs, such as $(4,3)$ and $(7,2)$, the restricted instance becomes satisfiable if solutions with $x=y$ are discarded.
+For $(7,2)$ even the full colouring problem on $[1,428]$ is then satisfiable, so the formula of~\cite{AZB} for $b=2$ requires the usual convention that solutions need not be distinct.
+\end{remark}
+
+\section{Formally verified values}\label{sec:verified}
+
+\begin{theorem}\label{thm:values}
+For every admissible pair $(a,b)$ with $4\le a\le\amaxverified$ and $(a,b)\ne(5,2)$, $R_3(ax+by=bz)=N(a,b)$.
+This is proved in Lean~4 for each pair listed in Table~\ref{tab:values}.
+\end{theorem}
+
+\paragraph{Method.} The file \texttt{Radolean/CNFDef.lean} defines a CNF formula \texttt{rcnf a b} over
+variables $3t+k$ (``$t$ has colour $k$''), for $t\in E(a,b)$. Each $t$ gets a covering clause, and each solution triple inside $E(a,b)$ and each colour $k$ gets a blocking clause.
+The theorem \texttt{rcnf\_sat} in \texttt{Radolean/Upper.lean} proves, uniformly in $a$ and $b$, that the assignment induced by a good colouring of $[1,N]$
+satisfies \texttt{rcnf a b}. Hence \texttt{upper\_of\_unsat}: if \texttt{(rcnf a b).Unsat} then no 3-colouring of $[1,N]$ is good.
+For each pair, a compiled Lean program writes the CNF in DIMACS form with exactly Lean's clause order, CaDiCaL~\cite{cadical} produces an LRAT proof,
+and the proof is checked by \texttt{Std.Tactic.BVDecide.Reflect.verifyCert}. This checker is part of Lean's standard library and is proved
+sound there (\texttt{verifyCert\_correct}). The resulting theorems \texttt{Rado.rado3\_a\_b} state both bounds.
+
+\paragraph{Trusted base.} The checker is run with \texttt{native\_decide}, so each upper bound depends on the additional axiom
+\texttt{Lean.ofReduceBool}. This is the same trust model as Lean's \texttt{bv\_decide} tactic: it trusts the Lean compiler, but not CaDiCaL.
+We tested that truncated or mismatched certificates are rejected. The lower bound uses no extra axiom.
+
+\paragraph{New values.} \cite{AZB} computed values for $a\le 30$ and $b\le 15$. Table~\ref{tab:values} also covers all pairs with $b\ge 16$ and all pairs with
+$31\le a\le\amaxverified$. To our knowledge these values have not been verified formally before.
+
+{\small
+\input{verified_table.tex}
+}
+\begin{center}Table~\refstepcounter{table}\label{tab:values}\thetable: admissible pairs $(a,b)$ for which $R_3(ax+by=bz)=N(a,b)$ is Lean-checked.\end{center}
+
+\section{Two colours, and the case $D=M$}\label{sec:two}
+
+\begin{lemma}\label{lem:U}
+Let $a\ge4$. Every good 2-colouring of $[1,a^2+a]$ has one colour class equal to $\{b,2b,\dots,ab\}$.
+\end{lemma}
+\begin{proof}
+Let $c$ be the colour of $b$ and $c'$ the other colour. Let $p=\min\{d\le a:\text{$bd$ has colour $c'$}\}$, with $p=a+1$ if there is no such $d$.
+Arrange $[1,a^2+a]$ into $a$ \emph{lines} $\{r+aj:0\le j\le a\}$, $1\le r\le a$, and call $j$ the position.
+Two elements of a line at distance $d\le a$ are, together with $bd\le ab$, a solution of \eqref{eq:E}.
+Hence on every line, $c$-positions are at distance at least $p$ from each other.
+If $p\le a$, then $c'$-positions are never at distance exactly $p$, so a $c'$ at position $i\le a-p$ forces a $c$ at $i+p$.
+
+Suppose $p\le a$. Positions $0,\dots,p-1$ contain at most one $c$. The $c'$-positions $i\le\min(p-1,a-p)$ force $c$'s in $[p,2p-1]$,
+which also contains at most one $c$. Hence $\min(p,a+1-p)\le 2$.
+If $p=2$, a line of length $a+1\ge5$ is impossible: a short case check of positions $0,\dots,4$, using that no two $c$'s are adjacent and that $c'$ at $i$ forces $c$ at $i+2$.
+So $p\in\{a-1,a\}$.
+
+If $p=a$, every line has $c$ only at positions $0$ and $a$. But $b(a-1)$ has colour $c$ and $a<b(a-1)\le a^2$, so it lies at an interior position: a contradiction.
+If $p=a-1$, consider a line. If position $1$ were $c$, then positions $0$ and $2,\dots,a-1$ are $c'$, and $c'$ at $0$ forces $c$ at $a-1$: a contradiction.
+So position $1$ is $c'$, which forces $c$ at $a$. Then position $a-1$ is $c'$ (adjacent to $a$), and position $0$ must be $c$, since otherwise it would force $c$ at $a-1$.
+Thus the class of $c$ is $[1,a]\cup[a^2+1,a^2+a]$. This contains $b(a-2)$, yet $a<b(a-2)\le a^2$ for $a\ge4$: a contradiction.
+
+Therefore $p=a+1$: all of $b,\dots,ab$ have colour $c$, and $c$-positions are pairwise at distance $\ge a+1$, so each line has exactly one $c$, which is a multiple $bd$ (the $bd$, $d\le a$, lie on distinct lines).
+\end{proof}
+
+\begin{corollary}\label{cor:R2}
+For $a\ge 4$ and admissible $(a,b)$, $R_2(ax+by=bz)=M$. (The 2-colour numbers of $a'(x-y)=b'z$ are known, see~\cite{LR,Wesley}; we include the short proof because we need the uniqueness in Lemma~\ref{lem:U}.) In particular, in the setting of Section~2, $\psi$ uses all three colours on $[1,M]$.
+\end{corollary}
+\begin{proof}
+The colouring of Lemma~\ref{lem:U} is good on $[1,a^2+a]$: two multiples of $b$ that are at most $ab$ cannot differ by $aw$ with $w\le a$ (then $b\mid w$ and $aw\ge ab$), and a triple
+with $x=bw$, $w>a$, has $z\ge 1+a(a+1)>a^2+a$. It is the only good 2-colouring, and it does not extend to $M=1+a(a+1)$.
+If $M$ has colour $c'$, then $(b(a+1),1,M)$ is monochromatic.
+If $M$ has colour $c$, then $(b(a+1-j_1),\,bu_1,\,M)$ is monochromatic, since $bu_1+a(a+1-j_1)=M$.
+\end{proof}
+
+From now on fix a good 3-colouring $\chi$ of $[1,N]$, with $\psi,f$ as in Section~2, and let $D\le M$ be as in the introduction.
+
+\begin{theorem}\label{thm:DM}
+If $a\ge4$, then $D<M$.
+\end{theorem}
+\begin{proof}
+Suppose $D=M$. By Lemma~\ref{lem:U}, $\psi=c_0$ on $\{b,\dots,ab\}$ and $\psi=c_1$ on the rest of $[1,M-1]$, and by Corollary~\ref{cor:R2} $\psi(M)=c_2$ is the third colour.
+
+\emph{Claim: $f(p)\ne c_1$ for $p\in\{0,b,2b,M,M+b,M+2b\}$.}
+For $p=kb$ with $k\le2$, take $m\in\{0,1\}$. One of $u_1,u_1+a$ is not divisible by $b$, so by (I) the corresponding owner position $q=j_1+bm$ has $f(q)=c_1$.
+The distance $|p-q|$ is at most $4b$ and is not divisible by $b$, so $\psi(|p-q|)=c_1$ and (P) forbids $f(p)=c_1$.
+For $p=M+kb$, use $m\in\{k,k+1\}$. The distances $M-j_1$ and $M-j_1-b$ lie in $(ab,M-1]$ because $(a-1)(a+2)<a^2+a+2$, so $\psi=c_1$ there. Again one owner value $u_1+am$ is not divisible by $b$.
+
+Now consider the pairs $(p,p+M)$ for $p\in\{0,b,2b\}$. Both entries cannot be $c_2=\psi(M)$, and neither entry is $c_1$, so each pair contains a $c_0$.
+But $\psi(b)=\psi(2b)=c_0$, so $c_0$ occurs at most once among $\{0,b,2b\}$ and at most once among $\{M,M+b,M+2b\}$. This is a contradiction.
+\end{proof}
+
+\section{Large $D$}\label{sec:large}
+
+Throughout this section $\chi$ is a good 3-colouring of $[1,N]$, and $D<M$ by Theorem~\ref{thm:DM}. Let $K=D-1$, so that $\psi$ is a good colouring of $[1,K]$ that uses exactly two colours.
+Let $c=\psi(b)$, let $c'$ be the other colour used on $[1,K]$, and let $c_2=\psi(D)$.
+Write $A_k=f^{-1}(k)\subseteq[0,L]$ and $C=\{u\le K:\psi(u)=c\}$.
+
+\paragraph{Lines.} For $1\le r\le a$ let $\ell_r=\{r+aj:\ j\ge0,\ r+aj\le K\}$; the \emph{position} of $r+aj$ is $j$.
+The length of $\ell_r$ is $\lambda_r\in\{\lambda-1,\lambda\}$, where $\lambda=\lfloor (K-1)/a\rfloor+1$.
+Let $p=\min\{d:\ bd\le K,\ \psi(bd)=c'\}$ (or $p=\infty$). Then $p\ge2$, and $\psi(bd)=c$ for $d<p$.
+Two elements of a line at positions $i<j$, with $d=j-i$, form the solution $(bd,\,r+ai,\,r+aj)$, and $bd\le b(\lambda-1)<K$. Hence:
+\begin{itemize}
+\item[(R1)] two elements of $C$ on one line are at position distance at least $p$;
+\item[(R2)] if position $i$ of a line has colour $c'$ and position $i+p$ exists, then position $i+p$ has colour $c$.
+\end{itemize}
+
+\begin{lemma}\label{lem:S}
+Suppose $\lambda\ge5$.
+\begin{enumerate}
+\item[(a)] $p\ge\lambda-2$. Every line meets $C$ in at most two elements, so $|C|\le 2a$.
+\item[(b)] If some $d<p$ has $bd>a$, then $p\ge\lambda_r$ for the line $\ell_r$ containing $bd$. In particular $p\ge\lambda-1$.
+\item[(c)] Suppose $p\ge\lambda-1$ and $d<p$. If $bd>a$, the line through $bd$ meets $C$ only in $bd$. If $bd<a$, the line through $bd$ meets $C$ in $bd$ and in at most one element of $(K-a,K]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Work on $\ell_1$, which has length $\lambda$, and suppose $p\le\lambda-3$. By (R1), each of the windows of positions $[0,p-1]$ and $[p,2p-1]$ contains at most one element of $C$.
+The first $\min(p,\lambda-p)$ positions therefore include at least $\min(p,\lambda-p)-1$ positions of colour $c'$. By (R2) these force distinct elements of $C$ in $[p,2p-1]$.
+Hence $\min(p,\lambda-p)\le2$, and since $\lambda-p\ge3$ we get $p=2$.
+With $p=2$, adjacent positions are not both in $C$, and $c'$ at $i$ forces $c$ at $i+2$. If position $0$ has colour $c'$, then $2$ is in $C$, so $1$ and $3$ have colour $c'$, and $1$ forces $c$ at $3$.
+If position $0$ is in $C$, then $1$ has colour $c'$, so $3\in C$, so $2$ has colour $c'$, so $4\in C$, adjacent to $3$. Both cases are contradictions, so $p\ge\lambda-2$.
+Three elements of $C$ on a line would span at least $2p\ge2\lambda-4>\lambda-1$ positions.
+
+(b) Write $bd=r+aj$. Then $j\ge1$, and $aj<bd$ gives $j<d<p$. Position $0$ of $\ell_r$ is at distance $j<p$ from $bd\in C$, so by (R1) it has colour $c'$.
+If $p\le\lambda_r-1$, then (R2) puts an element of $C$ at position $p$, at distance $p-j\in(0,p)$ from $bd$, contrary to (R1). So $p\ge\lambda_r\ge\lambda-1$.
+
+(c) If $bd>a$, then by (b) the line through $bd$ has length at most $p$, so by (R1) it contains no other element of $C$.
+If $bd<a$, then $bd$ is at position $0$, and another element of $C$ on its line must be at position at least $p\ge\lambda-1$. Elements at position $\lambda-1$ exceed $K-a$.
+\end{proof}
+
+\begin{theorem}\label{thm:large}
+If $a\ge 36$, then $D<4.5a$.
+\end{theorem}
+\begin{proof}
+Suppose $4.5a\le D\le M-1$. We derive a contradiction by one of two arguments.
+
+\emph{Middle range: the counting argument.} Let $s=\min(D,\,L+1-D)$. The pairs $\{i,i+D\}$, $0\le i<s$, are disjoint and lie in $[0,L]$. No pair lies inside $A_{c_2}$, by (P) and $\psi(D)=c_2$.
+So $I_1=[0,s)$ and $I_2=[D,D+s)$ together contain at least $s$ elements of $A_c\cup A_{c'}$.
+Let $I$ be an interval of $s$ consecutive positions, $X=A_{c'}\cap I$ and $Y=A_c\cap I$. Every distance $\delta$ inside $I$ satisfies $\delta\le s-1\le K$, so $\psi(\delta)\in\{c,c'\}$.
+\begin{itemize}
+\item If $x<x'$ lie in $X$, then $\psi(x'-x)\ne c'$ by (P), so $x'-x\in C$. Hence $X\subseteq \min X+(C\cup\{0\})$ and $|X|\le|C|+1\le2a+1$ by Lemma~\ref{lem:S}(a).
+\item If $y<y'$ lie in $Y$ and $y'-y=bd$, then $\psi(bd)\ne c$, so $d\ge p$. Thus in each residue class modulo $b$ the elements of $Y$ are at least $pb$ apart, and
+$|Y|\le\beta:=b\lceil\lceil s/b\rceil/(\lambda-2)\rceil$.
+\item Nonzero differences of $X$ have $\psi$-colour $c$ and those of $Y$ have colour $c'$. So $x+y=x'+y'$ with $x,x'\in X$, $y,y'\in Y$ forces $x=x'$, and the map $(x,y)\mapsto x+y$ is injective.
+Its image lies in an interval of $2s-1$ integers, so $|X|\,|Y|\le 2s-1$.
+\end{itemize}
+Hence $|X|+|Y|\le g:=\max_{1\le x\le 2a+1}\bigl(x+\min(\beta,\lfloor(2s-1)/x\rfloor)\bigr)$, and we obtain a contradiction whenever
+\begin{equation}\label{eq:middle}
+s>2g .
+\end{equation}
+
+\emph{Near range: the pigeonhole argument.} Assume that $\lambda-3\ge\lfloor a/b\rfloor+1$ and $b(a+1)\le K$.
+By Lemma~\ref{lem:S}(a) we have $p\ge\lambda-2>\lfloor a/b\rfloor+1$. Then Lemma~\ref{lem:S}(b) with $d=\lfloor a/b\rfloor+1$ gives $p\ge\lambda-1$.
+Also $p\le a$: otherwise $b$ and $b(a+1)$ are elements of $C$ on one line at position distance $b<p$.
+So the elements $bd$, $d<p$, lie on $p-1$ distinct lines. The remaining $a-p+1\le a-\lambda+2$ \emph{free} lines contain a set $F$ of at most $2(a-\lambda+2)$ elements of $C$.
+By Lemma~\ref{lem:S}(c), we have $C\subseteq\{bd:d<p\}\cup F\cup(K-a,K]$.
+
+We claim that $f(x)\ne c'$ for $x\in\{0,b,2b,D,D+b,D+2b\}$. To show this for $x$, it suffices to find an owner position $q=j_1+bm$ with $u_1+am\le K$,
+$u_1+am\notin C$ and $|x-q|\notin C$: then $f(q)=\psi(u_1+am)=c'$ by (I), while $\psi(|x-q|)=c'$, so (P) gives $f(x)\ne c'$.
+The owner values $u_1+am$ all lie on $\ell_{u_1}$, so at most two values of $m$ have $u_1+am\in C$.
+\begin{itemize}
+\item $x=kb$, $k\le2$: take $2\le m\le|F|+5$. The distance $j_1+b(m-k)$ is not divisible by $b$, and if it is at most $K-a$ then it can lie in $C$ only if it lies in $F$. At most $|F|+2$ of the $|F|+4$ values of $m$ fail.
+\item $x=D+kb$: take $k+\lceil (a+1)/b\rceil\le m\le\lfloor (K-u_1)/a\rfloor$. The distance $D-j_1-b(m-k)$ lies in $[1,K-a]$ as long as $D>j_1+b(a+1)$. It can lie in $C$ only if it lies in $F$, or it equals $bd$ with $d<p\le a$. The second case requires $b\mid D-j_1$, and then it happens for at most $\max\bigl(0,\,2a+1-(D-j_1)/b\bigr)$ values of $m$.
+\end{itemize}
+Given the claim, each pair $\{kb,\,D+kb\}$, $k=0,1,2$, contains a position of colour $c$, because it is not inside $A_{c_2}$. But $\psi(b)=\psi(2b)=c$ since $p\ge3$, so at most one of $0,b,2b$ and at most one of $D,D+b,D+2b$ has colour $c$. This is a contradiction.
+
+\emph{Bookkeeping.} For a given $(a,b,D)$ the near-range argument applies when its side conditions hold and the counts leave a valid $m$ in each case.
+We checked by computer that for every admissible pair with $36\le a\le 200$ and every $D\in[4.5a,M-1]$, either \eqref{eq:middle} or the near-range argument applies (script \texttt{thresh2fast.py}, which replaces $g$ by the upper bound below).
+For $a\ge84$ closed-form estimates suffice. In all cases $\beta\le s/q+b$ with $q=\lambda-2$, because $\lceil n/q\rceil\le(n+q-1)/q$ and $\lceil s/b\rceil\le s/b+1$.
+Put $x^*=\lfloor(2s-1)/\beta\rfloor$. For $x\le x^*$ the term in $g$ is at most $x^*+\beta$, and for $x>x^*$ it is at most $x+(2s-1)/x$, which is convex in $x$. Since $\beta\ge s/q$ we have $x^*<2q$, and therefore
+\[ g\le\max\bigl(2q+s/q+b,\ \ 2a+1+(2s-1)/(2a+1)\bigr). \]
+The second term is less than $s/2$ whenever $s\ge4.5a$ and $a\ge23$.
+\begin{itemize}
+\item $4.5a\le D<6a$. Here $s=D$ and $q\ge3$. If $q=3$, then $2(6+s/3+b)<s$ because $s\ge4.5a>36+6b$ for $a\ge62$. If $q\ge4$, then $D\ge5a$ and $2(2q+s/q+b)\le 2(8+s/4+b)<s$.
+\item $6a\le D\le M-9a$. Here $s\ge6a$ and $\lambda\ge6$, so $p\ge4$ and $\beta\le s/4+b$. If $|X|\le4$, then $|X|+|Y|\le 4+s/4+b<s/2$, because $s\ge6a>4b+16$.
+If $|X|\ge5$, then $|X|+|Y|\le|X|+(2s-1)/|X|\le\max\bigl(5+(2s-1)/5,\ 2a+1+(2s-1)/(2a+1)\bigr)<s/2$, because $s\ge 6a\ge 60$.
+\item $M-9a<D<M$. Here $\lambda\ge a-8$ and $|F|\le20$, and the number of admissible $m$ in the second case is at least $a-10-\lceil(a+1)/b\rceil$. This exceeds the number of failures $22+\max(0,2a+2-(a^2-8a)/b)$.
+The latter inequality holds for all admissible pairs with $84\le a\le2\cdot10^4$ by direct check. For larger $a$ it holds because $b<0.62a+1$ makes the left side at least $a/2-12$ and the right side at most $0.39a+37$.
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+The computer check fails with $4.25a$ in place of $4.5a$ (first at $a=43$). Without the product bound $|X|\,|Y|\le2s-1$ the same method only reaches $8a$.
+\end{remark}
+
+\section{The remaining case and evidence}
+
+Theorems~\ref{thm:values} and~\ref{thm:large} reduce Conjecture~\ref{conj}, and the analogous formula for $b=2$, to a single statement.
+\begin{quote}
+\emph{(Small $D$.) For $a\ge 61$, no good 3-colouring of $[1,N]$ has $D<4.5a$.}
+\end{quote}
+For $a\le \amaxverified$, Theorem~\ref{thm:values} gives the value outright, and Theorem~\ref{thm:large} covers $D\ge 4.5a$ for all $a\ge36$.
+
+The data suggest that the small-$D$ case is \emph{local}. Drop the identification (I), keep only $\psi$ on $[1,T]$ and $f$ on $[0,T]$, and require $\psi$ to use exactly two colours on $[1,D-1]$ and its third colour at $D$.
+\begin{conjecture}[local lemma]\label{conj:local}
+In this setting $T+1\le D+2a+\max(8,\,b+2)$.
+\end{conjecture}
+We checked Conjecture~\ref{conj:local} by SAT for every admissible pair with $7\le a\le 30$ and every $3\le D<4.5a$ (13914 cases, script \texttt{conjcheck\_m.py}).
+Both terms of the maximum are attained: $D+2a+8$ positions at $D=3$ for $a=20,25,31$, and $D+2a+b+2$ positions for $(a,b,D)=(11,7,8)$. The weaker bound with $8$ in place of $\max(8,b+2)$ fails in $36$ of these cases, all with $D$ close to $b$.
+The local lemma seems to need very little of (G). If we impose only the solutions $(b,v,v+a)$ and $(2b,v,v+2a)$ of (G), the largest feasible $T$ is the same as with all of (G) in every case we computed:
+$48,45,62,85$ for $(a,b)=(20,3)$ and $D=5,10,20,40$, and $60,52,77,105$ for $(a,b)=(25,7)$ and $D=3,10,25,50$ (at $D=100$ it is $157$ against $156$).
+With only one of the two families the configurations become much longer, for instance $T=241$ for $(20,3)$ and $D=40$ with $(b,v,v+a)$ alone.
+For $(a,b)=(20,3)$ the largest feasible number of positions is $51,49,46,63,76,86$ for $D=3,7,10,20,30,40$, which is at most $D+2a+8$ in each case.
+For $a=25$ and $b\in\{2,3,7,12,14\}$, and for $a=31$ and $b\in\{2,3,7,13,17\}$, we computed the excess $T+1-D$ for $D\in\{3,10,a,2a,3a,4.4a\}$; it is at most $2a+8$ there.
+As $b<0.62a+1$, the conjectured bound is less than $D+2.7a+9<L$. More generally, any bound of the form $T\le C'a$ for $D<4.5a$ would rule out small $D$ for large $a$, since $L\approx a^2$. Together with Theorems~\ref{thm:values} and~\ref{thm:large}, Conjecture~\ref{conj:local} would therefore prove Conjecture~\ref{conj}, and the formula for $b=2$, for all $a\ge4$ except $(a,b)=(5,2)$.
+The extremal local configurations come in two kinds.
+\begin{itemize}
+\item In the \emph{parity} type, $f$ alternates between two colours whose $\psi$-classes contain no even numbers below about $2a$. The third colour takes almost every distance.
+This breaks down because the third colour contains $2b$, so its class has no two elements at distance $2a$.
+\item In the \emph{interval} type, $\psi$ is an interval colouring near the origin.
+\end{itemize}
+In contrast with the case of $D$ close to $M$, where the instance restricted to positions $[0,D+2b]$ is already unsatisfiable and its minimal unsatisfiable subsets have only $26$ to $60$ elements, for small $D$ these subsets grow with $a$ (about $70$ elements at $a=20$).
+So the small-$D$ case seems to need a structural argument of a different kind.
+
+\section{A reduction to a statement about $D$ alone}\label{sec:rigid}
+
+In this section $\chi$ is a good 3-colouring of $[1,N]$ with $D<M$, and the colours are named so that $\psi$ uses colours $0$ and $1$ on $[1,D-1]$ and $\psi(D)=2$.
+We write $B_k=\psi^{-1}(k)\subseteq[1,M]$ and $A_k=f^{-1}(k)\subseteq[0,L]$. By (P), if $\delta\in B_k$ and $\delta\le M$, then $A_k$ contains no two elements at distance $\delta$.
+A \emph{window} is a set $[t,t+h]$ of consecutive positions, with $h\le M$.
+We use (G) only through two consequences: since $(b,v,v+a)$ and $(2b,v,v+2a)$ are solutions,
+\begin{itemize}
+\item[(G1)] the class $B_{\psi(b)}$ contains no two elements at distance $a$, and
+\item[(G2)] the class $B_{\psi(2b)}$ contains no two elements at distance $2a$.
+\end{itemize}
+
+\begin{lemma}[two-colour stretches]\label{lem:stretch}
+If $f$ takes at most two values on a window $[t,t+h]$, then $h<\beta$, where $\beta:=\max(3D-2,\,2D+2a+2)$ if $D\le2a+3$ and $\beta:=2D+a$ if $D\ge2a+4$.
+\end{lemma}
+\begin{proof}
+Shift the window to $[0,h]$. If $f$ is constant, equal to $x$, then $A_x$ realises every distance up to $h$, while $B_x$ has an element at most $D$. So $h<D$.
+Otherwise $f$ takes exactly two values $x,y$ on the window, and we call the third colour $z$. Let $d_x=\min B_x$ and $d_y=\min B_y$.
+One of $x,y$ lies in $\{0,1\}$ and has $d\le D-1$, and the other has $d\le D$. So $P=d_x+d_y\le 2D-1$. Put $e=\max(d_x,d_y)\le D$, and suppose that $h\ge P-1+e$ and $h\ge P+2a+3$. We check at the end that this holds whenever $h\ge\beta$.
+
+\emph{Periodicity.} If $f(j)=x$ and $j+d_x\le h$, then $f(j+d_x)\ne x$ by (P), so $f(j+d_x)=y$. Similarly, $f(j)=y$ forces $f(j+d_y)=x$.
+Hence $f(j+P)=f(j)$ for $0\le j\le h-P$, and $f(j)$ depends only on $j$ modulo $P$. Let $R_x,R_y\subseteq\mathbb Z/P$ be the two sets of residues.
+For $\rho\in R_x$ take its representative $j<P$. Then $j+d_x\le P-1+e\le h$, so $\rho+d_x\in R_y$. In the same way $R_y+d_y\subseteq R_x$.
+Since $d_y\equiv-d_x$, this gives $R_y=R_x+d_x$, so $|R_x|=|R_y|=P/2$. Taking complements gives $R_x=R_y+d_x=R_x+2d_x$.
+Let $Q$ be the least positive integer with $R_x+Q=R_x$. Then $Q\mid P$, and $Q\mid 2d_x$ but $Q\nmid d_x$ (as $R_x+d_x=R_y$ is disjoint from $R_x$). So $Q$ is even and $d_x\equiv Q/2\pmod Q$.
+For $u\in\mathbb Z/P$ we have $R_x\cap(R_x+u)=\emptyset$ if and only if $R_x+u=R_y$, if and only if $u\equiv Q/2\pmod Q$. The same holds for $R_y=R_x+d_x$.
+
+\emph{Consequences.} Let $1\le\delta\le h-P$. If $\delta\not\equiv Q/2\pmod Q$, take $\rho\in R_x$ with $\rho-\delta\in R_x$ and the representative $j<P$ of $\rho-\delta$. Then $j$ and $j+\delta\le h$ both have colour $x$.
+The same works for $y$, so by (P) $\psi(\delta)=z$. If $\delta\in B_x\cup B_y$, it follows that $\delta\equiv Q/2\pmod Q$.
+
+\emph{The third colour.} One of $\delta=1,2$ satisfies $\delta\not\equiv Q/2\pmod Q$ (take $\delta=2$ if $Q=2$ and $\delta=1$ otherwise). So $z=\psi(\delta)\in\{0,1\}$, because $\delta<3\le D$.
+Next, some $\delta\in\{1,2,3\}$ has $\delta\not\equiv Q/2$ and $\delta+2a\not\equiv Q/2\pmod Q$: for $Q=2$ take $\delta=2$, and for $Q\ge4$ the residues $1,2,3$ are distinct and at most two are excluded.
+As $\delta+2a\le h-P$, both $\delta$ and $\delta+2a$ have colour $z$, so $z\ne\psi(2b)$ by (G2). Hence $2b\in B_x\cup B_y$, and $2b<2a+3\le h-P$, so $2b\equiv Q/2\pmod Q$.
+If $Q=2$ this says that $2b$ is odd. If $Q\ge4$, the same argument with $a$ in place of $2a$ and (G1) gives $\psi(b)\ne z$, so $b\equiv Q/2$ and $2b\equiv0\not\equiv Q/2\pmod Q$.
+Both cases are contradictions.
+
+\emph{The value of $\beta$.} In general $P-1+e\le3D-2$ and $P+2a+3\le2D+2a+2$. Now let $D\ge2a+4$. Then $a+1<D$, and $\psi$ is not constant on $[1,a+1]$, because $(b,1,1+a)$ is a solution with all entries in $[1,a+1]$.
+As $\psi([1,D-1])\subseteq\{0,1\}$ and $\psi(1)$ is one of these colours, this gives $d_0,d_1\le a+1$ and $\min(d_0,d_1)=1$.
+If $\{x,y\}=\{0,1\}$, then $P\le a+2$ and $e\le a+1$, so both conditions hold for $h\ge3a+5$. Otherwise one of $x,y$ is $2$, with $d_2=D$, so $P\le D+a+1$ and $e=D$, and both conditions hold for $h\ge\max(2D+a,\,D+3a+4)=2D+a$.
+Since $3a+5\le2D+a$, every $h\ge2D+a$ is covered. The constant case gives $h<D$ in both ranges.
+\end{proof}
+
+The proof shows more, without using (G): on a two-coloured window of length at least $3D-2$, $f$ is periodic with an even period $Q$, its two colour classes are exchanged by a shift of $Q/2$, and every distance $\delta\le h-P$ with $\delta\not\equiv Q/2\pmod Q$ has the missing colour.
+We also record a global form of the product bound used in Section~\ref{sec:large}.
+
+\begin{lemma}\label{lem:product}
+Let $W,W'$ be windows of $D$ consecutive positions each. Then $|A_0\cap W|\cdot|A_1\cap W'|\le 2D-1$.
+\end{lemma}
+\begin{proof}
+Distances below $D$ have colour $0$ or $1$. So by (P) the positive differences of $A_0\cap W$ have colour $1$, and those of $A_1\cap W'$ have colour $0$. The two difference sets are therefore disjoint.
+Translate $W'$ onto $W$. Then the sums $x+y$ with $x\in A_0\cap W$ and $y$ in the translate of $A_1\cap W'$ are pairwise distinct, and they lie in an interval of $2D-1$ integers.
+\end{proof}
+
+The remaining ingredient is a statement about $D$ alone. It does not involve $a$, $b$ or the condition (G).
+\begin{conjecture}[rigidity]\label{conj:rigid}
+Let $D\ge3$ and $T\ge 2D+2$. Let $f:[0,T]\to\{0,1,2\}$ and $\psi:[1,T]\to\{0,1,2\}$ satisfy $\psi([1,D-1])=\{0,1\}$ and $\psi(D)=2$, and suppose there are no $0\le i<j\le T$ with $f(i)=f(j)=\psi(j-i)$.
+Then some colour occurs at most twice in $f([D+1,T-D-1])$.
+\end{conjecture}
+
+\begin{proposition}\label{prop:rigid}
+Conjecture~\ref{conj:rigid} implies that no good 3-colouring of $[1,N]$ has $D<4.5a$, for every admissible pair with $a\ge38$.
+Together with Theorems~\ref{thm:values} and~\ref{thm:large} it would therefore prove Conjecture~\ref{conj}.
+\end{proposition}
+\begin{proof}
+Restrict $f$ to $[0,M]$ and $\psi$ to $[1,M]$. These satisfy the hypotheses of Conjecture~\ref{conj:rigid} with $T=M$.
+By Lemma~\ref{lem:stretch}, every window of $\beta+1$ positions contains all three colours. It suffices that $[D+1,M-D-1]$ contains three disjoint such windows, that is, $M-2D-1\ge3(\beta+1)$.
+If $D\ge2a+4$, then $\beta=2D+a$ and the condition is $a^2+a+1\ge8D+3a+4$. This holds because $8D\le36a-4$ (as $D<4.5a$) and $a^2-38a+1\ge0$ for $a\ge38$.
+If $D\le 2a+3$, then $\beta\le2D+2a+2$ and the condition follows from $a^2-21a-33\ge0$, which holds for $a\ge23$.
+\end{proof}
+
+Lemma~\ref{lem:stretch} gives more than the rigidity statement uses: every window of $\beta+1$ positions is 3-coloured. A statement with this as its hypothesis needs no margins and gives a better range.
+\begin{conjecture}[window law]\label{conj:window}
+Let $D\ge3$ and $w\ge2D$, and let $f,\psi$ be as in Conjecture~\ref{conj:rigid}. If every set of $w$ consecutive positions in $[0,T]$ meets all three classes $f^{-1}(0),f^{-1}(1),f^{-1}(2)$, then $T\le 3w-2$.
+\end{conjecture}
+The bound is what one colour occurring only twice allows: if it occurs at $p<q$ only, then $p\le w-1$, $q-p\le w$ and $T-q\le w-1$, so $T\le3w-2$.
+The conjecture says that the hypothesis cannot hold on $3w$ or more positions, where it would force every colour to occur at least three times.
+\begin{proposition}\label{prop:window}
+Conjecture~\ref{conj:window} implies that no good 3-colouring of $[1,N]$ has $D<4.5a$, for every admissible pair with $a\ge29$.
+Together with Theorems~\ref{thm:values} and~\ref{thm:large} it would therefore prove Conjecture~\ref{conj}.
+\end{proposition}
+\begin{proof}
+Restrict $f$ to $[0,M]$ and $\psi$ to $[1,M]$, and put $w=\beta+1\ge2D$. By Lemma~\ref{lem:stretch} every $w$ consecutive positions in $[0,M]$ meet all three colours, so Conjecture~\ref{conj:window} gives $M\le3\beta+1$.
+If $D\ge2a+4$, then $\beta=2D+a\le10a-1$ (as $2D\le9a-1$), and $a^2+a+1>30a-2$ for $a\ge29$.
+If $D\le2a+3$, then $\beta\le6a+8$, and $a^2+a+1>18a+25$ for $a\ge19$. Both cases contradict $M\le 3\beta+1$.
+\end{proof}
+We checked Conjecture~\ref{conj:window} by SAT (it suffices to show that $T=3w-1$ is impossible) for $3\le D\le18$ and $w\in\{3D-1,3D,4D,6D,8D\}$, and for $3\le D\le14$ and every $w$ with $2D\le w\le8D$.
+The condition $w\ge2D$ is what Proposition~\ref{prop:window} needs. In our tests the conclusion holds for all $w\ge 2D/3$ when $D\le 16$, and it fails for some $w$ between $D/2$ and $2D/3$.
+The largest $T$ we found is usually $3w-3$, and it is smaller when $D$ is a power of $2$ (for instance $T\le107$ for $D=16$ and $w=45$).
+Like the rigidity statement, the window law is false without the conditions on $\psi([1,D])$, and the unsatisfiable cores use almost every distance up to about $w+D$, so we do not expect a short local certificate.
+
+The data point to a statement that does not mention windows at all.
+\begin{conjecture}[light colour]\label{conj:light}
+Let $D\ge3$ and $T\ge4D$, and let $f,\psi$ be as in Conjecture~\ref{conj:rigid}. Then one of the colours $0,1$ occurs at most twice among $f(4),f(5),\dots,f(T-4)$.
+\end{conjecture}
+Lemma~\ref{lem:product} says that one of the colours $0,1$ is sparse in every window of $D$ positions. Conjecture~\ref{conj:light} says that on a long stretch it almost disappears.
+Under the hypothesis of Conjecture~\ref{conj:window} it gives $T\le3w+6$, since that colour must meet every $w$ consecutive positions of $[4,T-4]$.
+This weaker bound still proves Proposition~\ref{prop:window}: the proof then needs $M\ge3\beta+10$, which holds for $a\ge30$ in both cases.
+Much less would do. Suppose only that one of the colours $0,1$ occurs at most five times among $f(4),\dots,f(T-4)$. That colour meets every $\beta+1$ consecutive positions of $[4,M-4]$, so $M-7<6(\beta+1)$.
+This fails for every $a\ge60$ (in the worst case $D\ge2a+4$ it needs $a^2+a+1\ge12D+6a+13$, and $12D\le54a-6$).
+Together with Theorem~\ref{thm:values}, the weak form with ``five times'' in place of ``twice'' would therefore prove Conjecture~\ref{conj}.
+We checked Conjecture~\ref{conj:light} by SAT for $4\le D\le12$ and $T$ from $4D$ to $10D$ in steps of $\lfloor D/3\rfloor$ (every $T\le80$ for $D=4$), in the stronger form with $[2,T-2]$ in place of $[4,T-4]$, and for $D=3$ and every $T\le90$ as stated.
+For $D=3$ the stronger form fails because of the end pattern $2,2,1,1,0$.
+The condition $T\ge4D$ is not sharp. For $5\le D\le14$ the largest $T$ for which both colours occur at least three times in $[2,T-2]$ is $3D+2$ (and $3D+3$ for $D=5,7$); for $D=4$ there is none.
+The extremal configurations are unique up to reflection and exchanging $0$ and $1$. They are of \emph{interval} type: $\psi=r$ on $[1,D-2]$ and $\psi(D-1)=h$ for the two colours $r,h\in\{0,1\}$, colour $2$ comes in blocks of length up to $D$, colour $h$ in a block of length $D-1$, and the three points of colour $r$ separate the blocks.
+
+\paragraph{Evidence and structure.} We checked Conjecture~\ref{conj:rigid} by SAT, in the stronger form with $[D,T-D]$ in place of $[D+1,T-D-1]$, for $4\le D\le14$ and every $T\le 8D$.
+For $D=3$ we checked the stated form for every $T\le80$; the stronger form fails for $D=3$ because of end effects. We also checked the stronger form for $D\in\{5,9,10\}$ and $T\le12D+20$ in steps of $\lfloor D/2\rfloor$,
+for $D\in\{20,30,40\}$ with middles of $13$ to $31$ positions, and for $D=6$, $T=100$ with the three points of each colour forced to be at least $25$ apart.
+The margin cannot be much smaller: with margin $\lfloor D/2\rfloor$ there are counterexamples for $D=5$ and $D=9$.
+Without the conditions on $\psi([1,D])$ the statement is false. Then two classes can be sparse with disjoint difference sets, and the third takes every distance.
+In all extremal examples we found, two colours form a periodic background as in the proof of Lemma~\ref{lem:stretch}, and the third colour occurs exactly twice, at a distance $\equiv Q/2\pmod Q$.
+A third point is then impossible, since the sum of two such distances is $\equiv0\pmod Q$, and such a distance has the third colour.
+What is missing is a proof that the background stays periodic, and in phase, across the points of the third colour.
+For short middles the obstruction is local: the unsatisfiable cores use only the middle window, a few positions to its left, and the same window shifted by $D$.
+
+\paragraph{Artifacts.} The Lean project \texttt{radolean} contains \texttt{Lower.lean}, \texttt{CNFDef.lean}, \texttt{Upper.lean}, the generated certificate modules and the LRAT files.
+The Python scripts for the SAT experiments are in the accompanying repository.
+
+\paragraph{Acknowledgements.} The search programs and the Lean formalisation were developed with the assistance of an
+AI coding tool. All results were checked as described in Section~\ref{sec:verified}.
+
+\begin{thebibliography}{9}
+\bibitem{AZB} T.~Ahmed, L.~Zaman and C.~Bright, Symbolic sets for proving bounds on Rado numbers,
+10th International Workshop on Satisfiability Checking and Symbolic Computation (2025); arXiv:2505.12085.
+\bibitem{CDW} Y.~Chang, J.~A.~De Loera and W.~J.~Wesley, Rado numbers and SAT computations, ISSAC 2022; arXiv:2210.03262.
+\bibitem{LR} B.~M.~Landman and A.~Robertson, \emph{Ramsey Theory on the Integers}, 2nd ed., Student Mathematical Library 73, AMS, 2014.
+\bibitem{Wesley} W.~J.~Wesley, \emph{Algebraic and Boolean Methods for Computation and Certification of Ramsey-type Numbers}, PhD thesis, UC Davis, 2023.
+\bibitem{cadical} A.~Biere, K.~Fazekas, M.~Fleury and M.~Heisinger, CaDiCaL, Kissat, Paracooba, Plingeling and Treengeling entering the SAT Competition 2020.
+\end{thebibliography}
+\end{document}

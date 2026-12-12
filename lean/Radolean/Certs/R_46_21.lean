@@ -1,0 +1,19 @@
+import Radolean.Upper
+
+open Std.Sat
+
+namespace Rado
+
+theorem rcnf_unsat_46_21 : (rcnf 46 21).Unsat :=
+  Std.Tactic.BVDecide.Reflect.verifyCert_correct _ (include_str "../../certs/r_46_21.lrat") (by native_decide)
+
+/-- `R₃(46x + 21y = 21z) = 101431`. -/
+theorem rado3_46_21 :
+    (∀ c : ℕ → ℕ, (∀ t, c t < 3) → ¬ Good 46 21 101431 c) ∧
+    (∃ c : ℕ → ℕ, (∀ t, c t < 3) ∧ Good 46 21 (101431 - 1) c) := by
+  have hN : N3 46 21 = 101431 := by norm_num [N3]
+  rw [← hN]
+  exact ⟨upper_of_unsat 46 21 (by norm_num) (by norm_num) rcnf_unsat_46_21,
+    rado3_lower 46 21 (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
+
+end Rado

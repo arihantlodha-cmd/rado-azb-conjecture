@@ -1,0 +1,4 @@
+D=11 all w in [32,88]: law fails for []  (277s)
+D=12 all w in [35,96]: law fails for []  (156s)
+D=13 all w in [38,104]: law fails for []  (749s)
+D=14 all w in [41,112]: law fails for []  (241s)
