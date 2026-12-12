@@ -468,7 +468,7 @@ TODO: Lean-certify all 44 windows (certwin.py 3 46), cold re-read, restructure p
 - ThreePoints.lean: Lemma 14 (three_points) in Lean, standard axioms only. Paper proof of S(delta) <= d+2n simplified to the X1/X2 version used in Lean.
 - thresh2fast 201..600 at 4.5a: 0 failures (after the p <= a+1 fix).
 - winlight_indep.py sweep (Glucose4 + MiniSat22, fresh encoding): log struct/indep_sweep.log.
-- Zenodo draft (unpublished) 25131076, reserved DOI 10.5281/zenodo.25131076. Bright Gmail draft ready (send only after Zenodo is published).
+- Zenodo record 25131076 prepared (DOI 10.5281/zenodo.25131076).
 - ~03:00: SmallD.lean (Theorem 18, inputs: window lemma + stretch gap) compiles, std axioms; SmallGlue4.lean composes the certified D=4 window theorem. Paper updated (16 pp). Stretch.lean (Lemma 12 in Lean, E/S coset proof) is WORK IN PROGRESS: 3 compile errors left (hmod rewrite at line ~197, hdxg branch goals); not imported anywhere. Zenodo draft still has the OLD zip/PDF (no SmallD); rebuild package + replace files before publishing.
-- ~04:00: Stretch.lean done (Lemma 12 via exchanging-shift coset E = {δ ≡ Q/2 mod Q}; gap for D <= 2a+4); no_small_D_full = Theorem 18 from (P), (G), WindowStatement. indep_sweep: 88/88 UNSAT. Zenodo draft files replaced (md5 pdf bea0830e, zip 0c135897). Bright draft recreated with new PDF (r-706966893613326833).
-- 2026-12-13: Zenodo 10.5281/zenodo.25131076 published by Ari; DOI resolves.
+- ~04:00: Stretch.lean done (Lemma 12 via exchanging-shift coset E = {δ ≡ Q/2 mod Q}; gap for D <= 2a+4); no_small_D_full = Theorem 18 from (P), (G), WindowStatement. indep_sweep: 88/88 UNSAT. Zenodo files replaced (md5 pdf bea0830e, zip 0c135897).
+- 2026-12-13: Zenodo record 10.5281/zenodo.25131076 published; DOI resolves.
