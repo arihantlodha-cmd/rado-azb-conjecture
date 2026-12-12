@@ -1,0 +1,14 @@
+D=3 T=44 k=2 m=4: UNSAT (lemma holds) 0.0s
+D=3 T=44 k=2 m=2: SAT (lemma fails) 0.0s
+  f: 221102020202020202020202020202020202020201122
+  psi: 01210101010111011111111101111111111110001111
+D=4 T=44 k=2 m=2: UNSAT (lemma holds) 0.0s
+D=5 T=44 k=2 m=2: UNSAT (lemma holds) 0.1s
+D=6 T=44 k=2 m=2: UNSAT (lemma holds) 0.1s
+D=7 T=44 k=2 m=2: UNSAT (lemma holds) 0.1s
+D=8 T=44 k=2 m=2: UNSAT (lemma holds) 0.1s
+D=9 T=44 k=2 m=2: UNSAT (lemma holds) 0.3s
+D=10 T=44 k=2 m=2: UNSAT (lemma holds) 0.1s
+D=11 T=44 k=2 m=2: UNSAT (lemma holds) 0.3s
+D=12 T=44 k=2 m=2: UNSAT (lemma holds) 0.2s
+D=13 T=44 k=2 m=2: UNSAT (lemma holds) 0.5s

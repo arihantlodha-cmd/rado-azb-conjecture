@@ -17,7 +17,7 @@
 
 \newcommand{\N}{\mathbb{N}}
 
-\title{Three-colour Rado numbers for $ax+by=bz$:\\ a one-line reduction, a partial proof, and formally verified values}
+\title{The three-colour Rado numbers of $ax+by=bz$}
 \author{Arihant Lodha}
 \date{December 2026}
 
@@ -27,19 +27,18 @@
 
 \begin{abstract}
 For coprime integers $a>b\ge 3$ with $a^2+a+b>b^2+ab$, Ahmed, Zaman and Bright conjectured that the
-3-colour Rado number of $ax+by=bz$ is $N(a,b)=a^3+a^2+(2b+1)a+1$, and observed the same formula for $b=2$.
-They established the lower bound, and the matching upper bound was known only from SAT computations.
-We show that the upper bound follows from the unsatisfiability of a restricted instance on only
-$2a^2+O(b)$ integers: the multiples $b,2b,\dots,b(a^2+a+1)$ together with the residue class $1 \bmod a$.
-Using this reduction we formally verify, in Lean~4, that $R_3(ax+by=bz)=N(a,b)$ for all \nverified{} admissible
-pairs with $4\le a\le \amaxverified$ (all $b\ge2$, the single exception being $(a,b)=(5,2)$). The lower bound is
-formalised once for all admissible pairs, and each upper bound is an LRAT certificate checked by the verified checker in Lean's standard library.
-We also make progress on the general case. Let $D$ be the first $u$ for which the colours of $b,2b,\dots,bu$ use all three colours.
-We prove the upper bound by hand when $D$ is as large as possible, namely $D=a^2+a+1$, and
-for every $a\ge 36$ we prove it whenever $D\ge 4.5a$. The conjecture is thereby reduced to colourings in which the third colour
-appears early among the multiples of $b$. A counting lemma for three points of a sparse colour class then excludes $47\le D<4.5a$ for every $a\ge65$,
-so for $a\ge65$ a counterexample would have to take its third colour among the first $46$ multiples of $b$.
-For $a\ge29$ we also reduce the whole case $D<4.5a$ to a statement about windows of 3-colourings which involves only $D$ and which we test by SAT for $D\le18$.
+3-colour Rado number of $ax+by=bz$ is $N(a,b)=a^3+a^2+(2b+1)a+1$, and they observed the same formula for $b=2$.
+They proved the lower bound, and the upper bound was known only from SAT computations for $a\le30$.
+We prove the conjecture, and the formula for $b=2$ and every odd $a\ge7$.
+First, the upper bound follows from the unsatisfiability of a restricted instance on only $2a^2+O(b)$ integers:
+the multiples $b,2b,\dots,b(a^2+a+1)$ together with the residue class $1 \bmod a$.
+With this reduction we verify the formula in Lean~4 for all \nverified{} admissible pairs with $4\le a\le \amaxverified$, using LRAT certificates
+checked by the verified checker in Lean's standard library; the lower bound is formalised once for all pairs.
+For $a\ge65$ we give a proof. Let $D$ be the first $u$ for which $b,2b,\dots,bu$ receive all three colours.
+Large values of $D$ are excluded by an analysis of the colours of the multiples of $b$ along residue classes modulo $a$.
+For $D<4.5a$ we study the colours of $1,1+a,1+2a,\dots$: stretches with only two colours are short and periodic, and
+a counting lemma for three points of a sparse colour class excludes $47\le D<4.5a$.
+The last case $D\le46$ uses a lemma about windows of at most $142$ consecutive integers, which we prove in Lean from SAT certificates.
 \end{abstract}
 
 \section{Introduction}
@@ -62,10 +61,10 @@ Equation~\eqref{eq:E} is $a x=b(z-y)$, so it belongs to the family $a'(x-y)=b'z$
 For the opposite regime $a'\ge b'+2$, Chang, De Loera and Wesley proved $R_3(a'(x-y)=b'z)=a'^3$ with a fixed symbolic set of polynomial
 integers, whose unsatisfiability is checked once for all parameters~\cite{CDW,Wesley}. That method does not seem to apply here:
 in our regime the minimal unsatisfiable subsets of the SAT instances grow linearly with $a$ (for $b=3$ they have
-$49,61,68,82,88,106,126$ elements for $a=5,\dots,14$), whereas in the regime of~\cite{CDW} they stay bounded. A proof for all $a$ therefore needs an argument by structure or by induction. Sections~\ref{sec:two} and~\ref{sec:large} give such an argument for part of the problem.
+$49,61,68,82,88,106,126$ elements for $a=5,\dots,14$), whereas in the regime of~\cite{CDW} they stay bounded. A proof for all $a$ therefore needs an argument by structure. We give one, using the computer only for finitely many cases.
 Throughout, call a pair $(a,b)$ \emph{admissible} if $a>b\ge2$, $\gcd(a,b)=1$ and $a^2+a+b>b^2+ab$.
 
-\paragraph{Results.}
+\paragraph{Results.} Our main result is that Conjecture~\ref{conj} is true (Theorem~\ref{thm:main}). The proof has the following parts.
 \begin{enumerate}
 \item (Section~\ref{sec:lower}.) A Lean~4 proof of $R_3\ge N(a,b)$ for every admissible pair, including $b=2$.
 \item (Section~\ref{sec:reduction}.) The upper bound $R_3\le N(a,b)$ follows from the non-existence of a good
@@ -73,15 +72,14 @@ Throughout, call a pair $(a,b)$ \emph{admissible} if $a>b\ge2$, $\gcd(a,b)=1$ an
 $2M+O(b)$ elements, against $N(a,b)\sim a^3$.
 \item (Section~\ref{sec:verified}.) Lean-checked exact values $R_3=N(a,b)$ for all admissible $(a,b)$ with $4\le a\le \amaxverified$
 other than $(5,2)$.
-\item (Sections~\ref{sec:two}--\ref{sec:large}.) Write $\psi(u)$ for the colour of $bu$ and let $D$ be the least $u$ such that
-$\psi$ uses three colours on $[1,u]$. We show $D\le M$, prove the upper bound when $D=M$, and prove it for all
-$a\ge 36$ whenever $D\ge 4.5a$.
-\item (Section~\ref{sec:rigid}.) Stretches on which the colours of $1+aj$ take only two values have length less than $\max(3D-2,\,2D+2a+2)$, and less than $2D+a$ when $D\ge2a+4$.
-With this, the remaining case $D<4.5a$ follows for $a\ge29$ from a statement about 3-colourings that involves only $D$ (Conjecture~\ref{conj:window}), which we test by SAT for $D\le18$. A related rigidity statement (Conjecture~\ref{conj:rigid}) gives $a\ge38$. A weak form of a third statement (Conjecture~\ref{conj:light}) would settle every remaining case.
-\item (Section~\ref{sec:winmethod}.) A window argument reduces the range $3a\le D<4.5a$, for $a\ge47$, to a self-contained statement about sets of integers whose difference set avoids its own translate by $2a$ (Conjecture~\ref{conj:P}), which we verify by SAT for $a\le\lemPmax$.
-\item (Section~\ref{sec:three}.) A counting lemma for three points of one colour class proves, with no hypothesis, that no good colouring has $47\le D<4.5a$ when $a\ge65$.
-Together with the verified values, Conjecture~\ref{conj} is reduced to colourings with $D\le46$ (Corollary~\ref{cor:three}).
+\item (Sections~\ref{sec:two} and~\ref{sec:large}.) Write $\psi(u)$ for the colour of $bu$ and let $D$ be the least $u$ such that
+$\psi$ uses three colours on $[1,u]$. We show $D<M$, and that $D<4.5a$ for all $a\ge 36$.
+\item (Section~\ref{sec:rigid}.) Stretches on which the colours of $1+aj$ take only two values have length less than $\max(3D-2,\,2D+2a+2)$, and less than $2D+a$ when $D\ge2a+4$. One of the two colours used by $\psi$ below $D$ is sparse in every window of $D$ positions.
+\item (Section~\ref{sec:three}.) A counting lemma for three points of a colour class gives $D\le46$ when $a\ge65$.
+\item (Section~\ref{sec:small}.) A lemma about windows of at most $142$ positions, proved in Lean from SAT certificates, makes the sparse colour so sparse that the same counting lemma excludes $D\le46$ when $a\ge33$.
 \end{enumerate}
+Section~\ref{sec:remarks} records shorter routes suggested by the data, as conjectures, and a question about sets of integers whose difference set avoids its own translate.
+
 
 \section{Preliminaries}
 
@@ -278,8 +276,8 @@ s>2g .
 
 \emph{Near range: the pigeonhole argument.} Assume that $\lambda-3\ge\lfloor a/b\rfloor+1$ and $b(a+1)\le K$.
 By Lemma~\ref{lem:S}(a) we have $p\ge\lambda-2>\lfloor a/b\rfloor+1$. Then Lemma~\ref{lem:S}(b) with $d=\lfloor a/b\rfloor+1$ gives $p\ge\lambda-1$.
-Also $p\le a$: otherwise $b$ and $b(a+1)$ are elements of $C$ on one line at position distance $b<p$.
-So the elements $bd$, $d<p$, lie on $p-1$ distinct lines. The remaining $a-p+1\le a-\lambda+2$ \emph{free} lines contain a set $F$ of at most $2(a-\lambda+2)$ elements of $C$.
+Also $p\le a+1$: otherwise $b$ and $b(a+1)$ are elements of $C$ on one line at position distance $b<p$.
+So the elements $bd$, $d<p$, lie on $p-1$ distinct lines, because $b,2b,\dots,ab$ are pairwise incongruent modulo $a$. The remaining $a-p+1\le a-\lambda+2$ \emph{free} lines contain a set $F$ of at most $2(a-\lambda+2)$ elements of $C$.
 By Lemma~\ref{lem:S}(c), we have $C\subseteq\{bd:d<p\}\cup F\cup(K-a,K]$.
 
 We claim that $f(x)\ne c'$ for $x\in\{0,b,2b,D,D+b,D+2b\}$. To show this for $x$, it suffices to find an owner position $q=j_1+bm$ with $u_1+am\le K$,
@@ -287,7 +285,7 @@ $u_1+am\notin C$ and $|x-q|\notin C$: then $f(q)=\psi(u_1+am)=c'$ by (I), while 
 The owner values $u_1+am$ all lie on $\ell_{u_1}$, so at most two values of $m$ have $u_1+am\in C$.
 \begin{itemize}
 \item $x=kb$, $k\le2$: take $2\le m\le|F|+5$. The distance $j_1+b(m-k)$ is not divisible by $b$, and if it is at most $K-a$ then it can lie in $C$ only if it lies in $F$. At most $|F|+2$ of the $|F|+4$ values of $m$ fail.
-\item $x=D+kb$: take $k+\lceil (a+1)/b\rceil\le m\le\lfloor (K-u_1)/a\rfloor$. The distance $D-j_1-b(m-k)$ lies in $[1,K-a]$ as long as $D>j_1+b(a+1)$. It can lie in $C$ only if it lies in $F$, or it equals $bd$ with $d<p\le a$. The second case requires $b\mid D-j_1$, and then it happens for at most $\max\bigl(0,\,2a+1-(D-j_1)/b\bigr)$ values of $m$.
+\item $x=D+kb$: take $k+\lceil (a+1)/b\rceil\le m\le\lfloor (K-u_1)/a\rfloor$. The distance $D-j_1-b(m-k)$ lies in $[1,K-a]$ as long as $D>j_1+b(a+1)$. It can lie in $C$ only if it lies in $F$, or it equals $bd$ with $d<p$, so $d\le a$. The second case requires $b\mid D-j_1$, and then it happens for at most $\max\bigl(0,\,2a+1-(D-j_1)/b\bigr)$ values of $m$.
 \end{itemize}
 Given the claim, each pair $\{kb,\,D+kb\}$, $k=0,1,2$, contains a position of colour $c$, because it is not inside $A_{c_2}$. But $\psi(b)=\psi(2b)=c$ since $p\ge3$, so at most one of $0,b,2b$ and at most one of $D,D+b,D+2b$ has colour $c$. This is a contradiction.
 
@@ -307,45 +305,10 @@ The latter inequality holds for all admissible pairs with $84\le a\le2\cdot10^4$
 \end{proof}
 
 \begin{remark}
-The computer check fails with $4.25a$ in place of $4.5a$ (first at $a=43$). Without the product bound $|X|\,|Y|\le2s-1$ the same method only reaches $8a$.
+The computer check fails with $4.25a$ in place of $4.5a$, for instance at $(a,b,D)=(36,5,153)$. Without the product bound $|X|\,|Y|\le2s-1$ the same method only reaches $8a$.
 \end{remark}
 
-\section{The remaining case and evidence}
-
-Theorems~\ref{thm:values} and~\ref{thm:large} reduce Conjecture~\ref{conj}, and the analogous formula for $b=2$, to a single statement.
-\begin{quote}
-\emph{(Small $D$.) For $a\ge 65$, no good 3-colouring of $[1,N]$ has $D<4.5a$.}
-\end{quote}
-For $a\le \amaxverified$, Theorem~\ref{thm:values} gives the value outright, and Theorem~\ref{thm:large} covers $D\ge 4.5a$ for all $a\ge36$.
-Theorem~\ref{thm:three} in Section~\ref{sec:three} narrows the statement to $D\le46$.
-
-The data suggest that the small-$D$ case is \emph{local}. Drop the identification (I), keep only $\psi$ on $[1,T]$ and $f$ on $[0,T]$, and require $\psi$ to use exactly two colours on $[1,D-1]$ and its third colour at $D$.
-\begin{conjecture}[local lemma]\label{conj:local}
-In this setting $T+1\le D+2a+\max(8,\,b+2)$.
-\end{conjecture}
-We checked Conjecture~\ref{conj:local} by SAT for every admissible pair with $7\le a\le 30$ and every $3\le D<4.5a$ (13914 cases, script \texttt{conjcheck\_m.py}).
-Both terms of the maximum are attained: $D+2a+8$ positions at $D=3$ for $a=20,25,31$, and $D+2a+b+2$ positions for $(a,b,D)=(11,7,8)$. The weaker bound with $8$ in place of $\max(8,b+2)$ fails in $36$ of these cases, all with $D$ close to $b$.
-The local lemma seems to need very little of (G). If we impose only the solutions $(b,v,v+a)$ and $(2b,v,v+2a)$ of (G), the largest feasible $T$ is the same as with all of (G) in every case we computed:
-$48,45,62,85$ for $(a,b)=(20,3)$ and $D=5,10,20,40$, and $60,52,77,105$ for $(a,b)=(25,7)$ and $D=3,10,25,50$ (at $D=100$ it is $157$ against $156$).
-With only one of the two families the configurations become much longer, for instance $T=241$ for $(20,3)$ and $D=40$ with $(b,v,v+a)$ alone.
-For $(a,b)=(20,3)$ the largest feasible number of positions is $51,49,46,63,76,86$ for $D=3,7,10,20,30,40$, which is at most $D+2a+8$ in each case.
-For $a=25$ and $b\in\{2,3,7,12,14\}$, and for $a=31$ and $b\in\{2,3,7,13,17\}$, we computed the excess $T+1-D$ for $D\in\{3,10,a,2a,3a,4.4a\}$; it is at most $2a+8$ there.
-
-The obstruction is also short-range. Impose (P) only for pairs at distance at most $L$. For $(a,b,D)=(25,7,10)$, $(25,7,25)$, $(25,7,50)$, $(25,7,100)$, $(20,3,10)$, $(20,3,40)$, $(31,5,20)$ and $(31,5,60)$, the least $L$ for which the largest feasible $T$ does not change is $51,52,51,100,41,41,33,60$, never more than $\max(D,2a+2)$.
-With $L$ one smaller the largest feasible $T$ grows, in six of the eight cases to more than three times its value.
-So for $D\ge2a+2$ the local lemma only involves $\psi$ on $[1,D-1]$, where it takes two colours, and the single condition that colour $2$ avoids the distance $D$.
-The statements of Section~\ref{sec:rigid}, in which (G) is not used, need distances up to about $2w$ (see the remarks after Conjecture~\ref{conj:window}).
-As $b<0.62a+1$, the conjectured bound is less than $D+2.7a+9<L$. More generally, any bound of the form $T\le C'a$ for $D<4.5a$ would rule out small $D$ for large $a$, since $L\approx a^2$. Together with Theorems~\ref{thm:values} and~\ref{thm:large}, Conjecture~\ref{conj:local} would therefore prove Conjecture~\ref{conj}, and the formula for $b=2$, for all $a\ge4$ except $(a,b)=(5,2)$.
-The extremal local configurations come in two kinds.
-\begin{itemize}
-\item In the \emph{parity} type, $f$ alternates between two colours whose $\psi$-classes contain no even numbers below about $2a$. The third colour takes almost every distance.
-This breaks down because the third colour contains $2b$, so its class has no two elements at distance $2a$.
-\item In the \emph{interval} type, $\psi$ is an interval colouring near the origin.
-\end{itemize}
-In contrast with the case of $D$ close to $M$, where the instance restricted to positions $[0,D+2b]$ is already unsatisfiable and its minimal unsatisfiable subsets have only $26$ to $60$ elements, for small $D$ these subsets grow with $a$ (about $70$ elements at $a=20$).
-So the small-$D$ case seems to need a structural argument of a different kind.
-
-\section{A reduction to a statement about $D$ alone}\label{sec:rigid}
+\section{Two-colour stretches and a product bound}\label{sec:rigid}
 
 In this section $\chi$ is a good 3-colouring of $[1,N]$ with $D<M$, and the colours are named so that $\psi$ uses colours $0$ and $1$ on $[1,D-1]$ and $\psi(D)=2$.
 We write $B_k=\psi^{-1}(k)\subseteq[1,M]$ and $A_k=f^{-1}(k)\subseteq[0,L]$. By (P), if $\delta\in B_k$ and $\delta\le M$, then $A_k$ contains no two elements at distance $\delta$.
@@ -397,134 +360,6 @@ Distances below $D$ have colour $0$ or $1$. So by (P) the positive differences o
 Translate $W'$ onto $W$. Then the sums $x+y$ with $x\in A_0\cap W$ and $y$ in the translate of $A_1\cap W'$ are pairwise distinct, and they lie in an interval of $2D-1$ integers.
 \end{proof}
 
-The remaining ingredient is a statement about $D$ alone. It does not involve $a$, $b$ or the condition (G).
-\begin{conjecture}[rigidity]\label{conj:rigid}
-Let $D\ge3$ and $T\ge 2D+2$. Let $f:[0,T]\to\{0,1,2\}$ and $\psi:[1,T]\to\{0,1,2\}$ satisfy $\psi([1,D-1])=\{0,1\}$ and $\psi(D)=2$, and suppose there are no $0\le i<j\le T$ with $f(i)=f(j)=\psi(j-i)$.
-Then some colour occurs at most twice in $f([D+1,T-D-1])$.
-\end{conjecture}
-
-\begin{proposition}\label{prop:rigid}
-Conjecture~\ref{conj:rigid} implies that no good 3-colouring of $[1,N]$ has $D<4.5a$, for every admissible pair with $a\ge38$.
-Together with Theorems~\ref{thm:values} and~\ref{thm:large} it would therefore prove Conjecture~\ref{conj}.
-\end{proposition}
-\begin{proof}
-Restrict $f$ to $[0,M]$ and $\psi$ to $[1,M]$. These satisfy the hypotheses of Conjecture~\ref{conj:rigid} with $T=M$.
-By Lemma~\ref{lem:stretch}, every window of $\beta+1$ positions contains all three colours. It suffices that $[D+1,M-D-1]$ contains three disjoint such windows, that is, $M-2D-1\ge3(\beta+1)$.
-If $D\ge2a+4$, then $\beta=2D+a$ and the condition is $a^2+a+1\ge8D+3a+4$. This holds because $8D\le36a-4$ (as $D<4.5a$) and $a^2-38a+1\ge0$ for $a\ge38$.
-If $D\le 2a+3$, then $\beta\le2D+2a+2$ and the condition follows from $a^2-21a-33\ge0$, which holds for $a\ge23$.
-\end{proof}
-
-Lemma~\ref{lem:stretch} gives more than the rigidity statement uses: every window of $\beta+1$ positions is 3-coloured. A statement with this as its hypothesis needs no margins and gives a better range.
-\begin{conjecture}[window law]\label{conj:window}
-Let $D\ge3$ and $w\ge2D$, and let $f,\psi$ be as in Conjecture~\ref{conj:rigid}. If every set of $w$ consecutive positions in $[0,T]$ meets all three classes $f^{-1}(0),f^{-1}(1),f^{-1}(2)$, then $T\le 3w-2$.
-\end{conjecture}
-The bound is what one colour occurring only twice allows: if it occurs at $p<q$ only, then $p\le w-1$, $q-p\le w$ and $T-q\le w-1$, so $T\le3w-2$.
-The conjecture says that the hypothesis cannot hold on $3w$ or more positions, where it would force every colour to occur at least three times.
-\begin{proposition}\label{prop:window}
-Conjecture~\ref{conj:window} implies that no good 3-colouring of $[1,N]$ has $D<4.5a$, for every admissible pair with $a\ge29$.
-Together with Theorems~\ref{thm:values} and~\ref{thm:large} it would therefore prove Conjecture~\ref{conj}.
-\end{proposition}
-\begin{proof}
-Restrict $f$ to $[0,M]$ and $\psi$ to $[1,M]$, and put $w=\beta+1\ge2D$. By Lemma~\ref{lem:stretch} every $w$ consecutive positions in $[0,M]$ meet all three colours, so Conjecture~\ref{conj:window} gives $M\le3\beta+1$.
-If $D\ge2a+4$, then $\beta=2D+a\le10a-1$ (as $2D\le9a-1$), and $a^2+a+1>30a-2$ for $a\ge29$.
-If $D\le2a+3$, then $\beta\le6a+8$, and $a^2+a+1>18a+25$ for $a\ge19$. Both cases contradict $M\le 3\beta+1$.
-\end{proof}
-We checked Conjecture~\ref{conj:window} by SAT (it suffices to show that $T=3w-1$ is impossible) for $3\le D\le18$ and $w\in\{3D-1,3D,4D,6D,8D\}$, and for $3\le D\le14$ and every $w$ with $2D\le w\le8D$.
-The condition $w\ge2D$ is what Proposition~\ref{prop:window} needs. In our tests the conclusion holds for all $w\ge 2D/3$ when $D\le 16$, and it fails for some $w$ between $D/2$ and $2D/3$.
-The largest $T$ we found is usually $3w-3$, and it is smaller when $D$ is a power of $2$ (for instance $T\le107$ for $D=16$ and $w=45$).
-Like the rigidity statement, the window law is false without the conditions on $\psi([1,D])$: then two colours can be sparse with disjoint difference sets, and we found configurations with $T\ge6w$.
-Long distances are essential. For $D\le10$ and $w\in\{2D,3D\}$ the conclusion already holds if (P) is imposed only for distances at most $2w$, while with distances up to about $2w-4$ there are configurations of every length. They are periodic with period about $2w$: a background of period $2$ in two colours, and the third colour every $w-1$ positions. The full (P) excludes them because a shift by the period repeats all three colours.
-
-The data point to a statement that does not mention windows at all.
-\begin{conjecture}[light colour]\label{conj:light}
-Let $D\ge3$ and $T\ge4D$, and let $f,\psi$ be as in Conjecture~\ref{conj:rigid}. Then one of the colours $0,1$ occurs at most twice among $f(4),f(5),\dots,f(T-4)$.
-\end{conjecture}
-Lemma~\ref{lem:product} says that one of the colours $0,1$ is sparse in every window of $D$ positions. Conjecture~\ref{conj:light} says that on a long stretch it almost disappears.
-Under the hypothesis of Conjecture~\ref{conj:window} it gives $T\le3w+6$, since that colour must meet every $w$ consecutive positions of $[4,T-4]$.
-This weaker bound still proves Proposition~\ref{prop:window}: the proof then needs $M\ge3\beta+10$, which holds for $a\ge30$ in both cases.
-Much less would do. Suppose only that one of the colours $0,1$ occurs at most five times among $f(4),\dots,f(T-4)$. That colour meets every $\beta+1$ consecutive positions of $[4,M-4]$, so $M-7<6(\beta+1)$.
-This fails for every $a\ge60$ (in the worst case $D\ge2a+4$ it needs $a^2+a+1\ge12D+6a+13$, and $12D\le54a-6$).
-Together with Theorem~\ref{thm:values}, the weak form with ``five times'' in place of ``twice'' would therefore prove Conjecture~\ref{conj}.
-We checked Conjecture~\ref{conj:light} by SAT for $4\le D\le12$ and $T$ from $4D$ to $10D$ in steps of $\lfloor D/3\rfloor$ (every $T\le80$ for $D=4$), in the stronger form with $[2,T-2]$ in place of $[4,T-4]$, and for $D=3$ and every $T\le90$ as stated.
-For $D=3$ the stronger form fails because of the end pattern $2,2,1,1,0$.
-The condition $T\ge4D$ is not sharp. For $5\le D\le14$ the largest $T$ for which both colours occur at least three times in $[2,T-2]$ is $3D+2$ (and $3D+3$ for $D=5,7$); for $D=4$ there is none.
-The extremal configurations are unique up to reflection and exchanging $0$ and $1$. They are of \emph{interval} type: $\psi=r$ on $[1,D-2]$ and $\psi(D-1)=h$ for the two colours $r,h\in\{0,1\}$, colour $2$ comes in blocks of length up to $D$, colour $h$ in a block of length $D-1$, and the three points of colour $r$ separate the blocks.
-
-\paragraph{Evidence and structure.} We checked Conjecture~\ref{conj:rigid} by SAT, in the stronger form with $[D,T-D]$ in place of $[D+1,T-D-1]$, for $4\le D\le14$ and every $T\le 8D$.
-For $D=3$ we checked the stated form for every $T\le80$; the stronger form fails for $D=3$ because of end effects. We also checked the stronger form for $D\in\{5,9,10\}$ and $T\le12D+20$ in steps of $\lfloor D/2\rfloor$,
-for $D\in\{20,30,40\}$ with middles of $13$ to $31$ positions, and for $D=6$, $T=100$ with the three points of each colour forced to be at least $25$ apart.
-The margin cannot be much smaller: with margin $\lfloor D/2\rfloor$ there are counterexamples for $D=5$ and $D=9$.
-Without the conditions on $\psi([1,D])$ the statement is false. Then two classes can be sparse with disjoint difference sets, and the third takes every distance.
-In all extremal examples we found, two colours form a periodic background as in the proof of Lemma~\ref{lem:stretch}, and the third colour occurs exactly twice, at a distance $\equiv Q/2\pmod Q$.
-A third point is then impossible, since the sum of two such distances is $\equiv0\pmod Q$, and such a distance has the third colour.
-What is missing is a proof that the background stays periodic, and in phase, across the points of the third colour.
-For short middles the obstruction is local: the unsatisfiable cores use only the middle window, a few positions to its left, and the same window shifted by $D$.
-
-\section{A window method for $3a\le D<4.5a$}\label{sec:winmethod}
-
-We keep the notation of Section~\ref{sec:rigid}: $\psi([1,D-1])=\{0,1\}$, $\psi(D)=2$, $B_k=\psi^{-1}(k)$ and $A_k=f^{-1}(k)\subseteq[0,L]$. Put $U=A_0\cup A_1$.
-This section reduces the range $3a\le D<4.5a$ to a statement about a single set of integers (Conjecture~\ref{conj:P}), which we have checked by computer for $a\le\lemPmax$.
-
-\begin{lemma}\label{lem:pairs}
-Let $n\le D$. If every window of $n$ positions in $[0,L]$ contains at most $(n-1)/2$ elements of $U$, then $L\le D+n-2$.
-\end{lemma}
-\begin{proof}
-Since $\psi(D)=2$ and $D\le M$, condition (P) shows that $x$ and $x+D$ are not both in $A_2$; so $U$ meets every pair $\{x,x+D\}$ with $0\le x\le L-D$.
-If $L\ge D+n-1$, the $n$ pairs $\{x,x+D\}$ with $x\in W=[0,n-1]$ are disjoint (as $D\ge n$), so $|U\cap W|+|U\cap(W+D)|\ge n$, and one of the two windows contains more than $(n-1)/2$ elements of $U$.
-\end{proof}
-
-Now fix a window $W$ of $n\le D$ positions. Every distance inside $W$ is less than $D$, so its $\psi$-colour is $0$ or $1$.
-As in Lemma~\ref{lem:product}, the difference sets of $A_0\cap W$ and $A_1\cap W$ are disjoint, the sums $x+y$ ($x\in A_0\cap W$, $y\in A_1\cap W$) are distinct, and $|A_0\cap W|\cdot|A_1\cap W|\le 2n-1$.
-If $n\ge53$ and $|U\cap W|>(n-1)/2$, it follows that one of the two sets has at most $4$ elements: if both had at least $5$, the sum of the two sizes would be at most $5+(2n-1)/5\le(n-1)/2$.
-Call the colour of the smaller set \emph{light} ($\ell$) and the other \emph{heavy} ($h$), and let $S=A_h\cap W$. Two elements of $S$ are at a distance of colour $\ell$, so the difference set $\Delta(S)$ is contained in $B_\ell$.
-
-\begin{lemma}\label{lem:wincases}
-Let $n=3a$, and suppose $|U\cap W|>(n-1)/2$. Then $|S|\le a+1$, or $\psi(b)=\psi(2b)=h$ and $|S|\le(n+2b)/3$, or $\psi(b)=h\ne\psi(2b)$ and $\Delta(S)$ contains no two elements at distance $2a$ and $|S|\le(2a+1+b)/2$ unless the span $\max S-\min S$ exceeds $2a$.
-\end{lemma}
-\begin{proof}
-\emph{Case $\psi(b)=\psi(2b)=\ell$.} By (G1) and (G2), $B_\ell$, and so $\Delta(S)$, has no two elements at distance $a$ or $2a$. Two elements of $S$ in one residue class modulo $a$ are at distance $a$ or $2a$.
-If two classes each contained two elements, say $x<x+ka$ and $y<y+k'a$ with $x<y$, the differences $y-x$ and $y+k'a-x$ would be at distance $k'a$. A class with three elements gives the differences $a$ and $2a$. So $|S|\le a+1$.
-
-\emph{Case $\psi(b)=\ell$, $\psi(2b)=h$.} For $1\le u\le a-1$ the numbers $u,u+a,u+2a$ lie in $[1,D-1]$. If $\psi(u+a)=\ell$, then (G1) gives $\psi(u)=\psi(u+2a)=h$, contrary to (G2). So $[a+1,2a-1]\subseteq B_h$ and $\Delta(S)$ avoids $[a+1,2a-1]$.
-Let $s_0=\min S$. If $S\subseteq[s_0,s_0+a]$ then $|S|\le a+1$. Otherwise $S=P\cup Q$ with $P\subseteq[s_0,s_0+a]$ and $\emptyset\ne Q\subseteq[s_0+2a,s_0+3a-1]$, and for $p\in P$, $q\in Q$ either $q-p\ge2a$ or $q-p=a$.
-The second option forces $p=s_0+a$, $q=s_0+2a$, and then every other element is excluded except $s_0$, so $|S|\le3$.
-Otherwise $\max P+2a\le\min Q$, and $|S|\le(\max P-s_0+1)+(\max S-\min Q+1)\le(3a-1)-2a+2=a+1$.
-
-\emph{Case $\psi(b)=\psi(2b)=h$.} Then $b,2b\notin\Delta(S)$. Each residue class modulo $b$ in $W$ is a path of length $\ell_i$ (consecutive elements at distance $b$), and $S$ takes no two elements at path distance $1$ or $2$, so $|S|\le\sum_i\lceil\ell_i/3\rceil\le(n+2b)/3$.
-
-\emph{Case $\psi(b)=h$, $\psi(2b)=\ell$.} Then $b\notin\Delta(S)$, and $\Delta(S)\subseteq B_\ell$ has no two elements at distance $2a$ by (G2). If the span of $S$ is at most $2a$, the same path argument in $2a+1$ consecutive positions gives $|S|\le(2a+1+b)/2$.
-\end{proof}
-
-The only missing case is a set $S$ of span between $2a+1$ and $3a-1$ whose difference set has no two elements at distance $2a$.
-\begin{conjecture}\label{conj:P}
-Let $a\ge2$ and $1\le t\le a-1$, and let $S\subseteq[0,2a+t]$ contain $0$ and $2a+t$. If no two elements of $\Delta(S)$ differ by $2a$, then $|S|\le a+1$.
-\end{conjecture}
-
-\begin{theorem}\label{thm:winmethod}
-Assume Conjecture~\ref{conj:P}. Then for every admissible pair with $a\ge47$, no good 3-colouring of $[1,N]$ has $3a\le D<4.5a$.
-Together with Theorems~\ref{thm:values} and~\ref{thm:large}, Conjecture~\ref{conj} is then reduced to the range $D<3a$ for $a>\amaxverified$.
-\end{theorem}
-\begin{proof}
-Let $n=3a\le D$ and let $W$ be a window of $n$ positions with $|U\cap W|>(n-1)/2$. By Lemma~\ref{lem:wincases} and Conjecture~\ref{conj:P} (applied to $S-\min S$, whose span $2a+t$ has $t\le a-1$),
-$|U\cap W|\le4+\max\bigl(a+1,\lfloor(3a+2b)/3\rfloor,\lfloor(2a+1+b)/2\rfloor\bigr)$. For every admissible pair with $a\ge47$ this is at most $(3a-1)/2$ (a direct check of the finitely many pairs with $a<1500$, and $b<0.62a+1$ beyond), a contradiction.
-So Lemma~\ref{lem:pairs} applies and gives $L\le D+3a-2<7.5a$, while $L>a^2$.
-\end{proof}
-
-The threshold $3a$ is not the limit of the method. For the pairs $(20,7)$, $(20,9)$, $(25,7)$, $(25,12)$ and $(31,5)$ we computed by SAT the largest $|U\cap W|$ over all windows of $n$ positions satisfying (P) for distances below $n$, (G1), (G2) and $\psi([1,n-1])\subseteq\{0,1\}$. It drops below $n/2$ first at $n=2a+11$ or $2a+13$.
-At those $n$ the extremal windows are of the last type: $S$ consists of blocks of $b$ consecutive positions with period $2b$, span less than $2a$, plus four light points.
-For $n=2a+b+10$ the cases of Lemma~\ref{lem:wincases} all go through except the last with span above $2a$, so Conjecture~\ref{conj:P} would push the range down to $D\ge\max(2a+b+10,\,4b+27)$.
-
-\paragraph{About Conjecture~\ref{conj:P}.}
-Write $L_0=S\cap[0,t)$ and $B=(S\cap(2a,2a+t])-2a$. Only pairs from $L_0\times(B+2a)$ have length above $2a$, so the hypothesis says exactly that $L_0\cap B=\emptyset$, that $t,2a\notin S$, and that $S$ has no two elements at any distance in $F=\{y-x:\ x\in L_0,\ y\in B,\ y>x\}$; note $t\in F$.
-Counting the pairs $\{p,p+t\}$, $0\le p\le2a$, gives the identity
-\[ 2|S| = 2a+1+|L_0|+|B|-\#\{p\in[0,2a]:\ p,\,p+t\notin S\}, \]
-so the conjecture says that at least $|L_0|+|B|-1$ of these pairs miss $S$. For odd $t$ the bound is attained by the even numbers in $[0,2a-2]$ together with $2a+t$; for even $t$ it is sometimes attained (for instance by blocks of $t$ consecutive positions with period $2t$) and sometimes not.
-We verified Conjecture~\ref{conj:P} by SAT for every $a\le\lemPmax$ and every $t$.
-It is false for $t\ge a$ (the maximum then grows like half the span), and it is false with an odd number in place of $2a$ (sets of one parity), so a proof has to use that $2a$ is even.
-Equivalently, for every $G\subseteq[1,t-1]$ the graph on $[1,2a+t-1]$ whose edges join numbers at a distance in $\{t,2a\}\cup G\cup(2a+([1,t-1]\setminus G))$ has, after deleting the neighbours of $0$ and of $2a+t$, independence number at most $a-1$.
-In all cases we computed ($a\le13$ and every $t$, and $a=16$ with $t\le13$), a maximum matching of this graph already certifies the bound.
-
-
 \section{Three points of the light colour}\label{sec:three}
 
 In this section we prove that $D$ is small, without any unproved hypothesis. The tool is a counting lemma for three points of one colour class.
@@ -540,21 +375,20 @@ If $A_\ell=f^{-1}(\ell)$ has $n$ elements, three of which are $p<q<r$, then
 Write $A_k=f^{-1}(k)$. If $\psi(u)=k$, then $A_k$ contains no two elements at distance $u$.
 
 \emph{Sparse classes.} Suppose $A$ contains no two elements at distance $u\le d$, and let $I$ be a set of $N$ consecutive integers.
-The residue classes modulo $u$ split $I$ into $\min(N,u)$ paths of consecutive elements at distance $u$, and $A$ contains at most $(m+1)/2$ vertices of a path with $m$ vertices.
-So $|A\cap I|\le (N+\min(N,u))/2\le(N+d)/2$.
+Then $A\cap I$ and its translate $(A\cap I)+u$ are disjoint subsets of a set of $N+u$ consecutive integers, so $|A\cap I|\le(N+u)/2\le(N+d)/2$.
 
 \emph{Repeated colours.} For $1\le\delta\le T$ with $\psi(\delta)\ne\ell$, let $S(\delta)$ be the number of $x\in[0,T-\delta]$ with $f(x)=f(x+\delta)\ne\ell$. We claim that $S(\delta)\le d+2n$.
 Name the colours so that $\psi(\delta)=\gamma$. Then $f(x)=f(x+\delta)=\gamma$ never happens, so $S(\delta)$ counts the $x$ with $f(x)=f(x+\delta)=\gamma'$.
-Put $I_1=[0,T-\delta]$, $I_2=I_1+\delta$ and $N=T-\delta+1$, and let $e(k,k')$ be the number of $x\in I_1$ with $f(x)=k$ and $f(x+\delta)=k'$.
-Then $|A_\gamma\cap I_2|=e(\gamma',\gamma)+e(\ell,\gamma)\le e(\gamma',\gamma)+|A_\ell\cap I_1|$ and $|A_{\gamma'}\cap I_1|\ge S(\delta)+e(\gamma',\gamma)$. Since $|A_\gamma\cap I_2|=N-|A_{\gamma'}\cap I_2|-|A_\ell\cap I_2|$, this gives
-\[ S(\delta)\le |A_{\gamma'}\cap I_1|+|A_{\gamma'}\cap I_2|-N+|A_\ell\cap I_1|+|A_\ell\cap I_2|\le d+2n, \]
-by the bound for sparse classes applied to $A_{\gamma'}$.
+Put $N=T-\delta+1$, $X_1=\{x\in[0,N):f(x)=\gamma'\}$ and $X_2=\{x\in[0,N):f(x+\delta)=\gamma'\}$. Then $S(\delta)=|X_1\cap X_2|=|X_1|+|X_2|-|X_1\cup X_2|$.
+Both $X_1$ and $X_2$ have no two elements at a distance $u\le d$ with $\psi(u)=\gamma'$, so $|X_1|,|X_2|\le(N+d)/2$ by the bound for sparse classes.
+If $x\in[0,N)$ lies outside $X_1\cup X_2$, then $f(x)$ and $f(x+\delta)$ lie in $\{\gamma,\ell\}$ and are not both $\gamma$, so $x$ or $x+\delta$ lies in $A_\ell$. Hence $|X_1\cup X_2|\ge N-2n$, and $S(\delta)\le N+d-(N-2n)=d+2n$.
 
 \emph{Triples.} Let $\delta_1=q-p$, $\delta_2=r-q$ and $\delta_3=r-p$. These are distances between elements of $A_\ell$, so $\psi(\delta_i)\ne\ell$.
 For $x\in[0,T-\delta_3]$ consider the three positions $x$, $x+\delta_1$, $x+\delta_3$. If none of them lies in $A_\ell$, two of them have the same colour, other than $\ell$.
 Then $x$ is counted by $S(\delta_1)$, or $x+\delta_1$ by $S(\delta_2)$, or $x$ by $S(\delta_3)$. Each element of $A_\ell$ is one of the three positions for at most three values of $x$. Hence
 \[ T-\delta_3+1\le 3n+S(\delta_1)+S(\delta_2)+S(\delta_3)\le 3d+9n. \qedhere \]
 \end{proof}
+Lemma~\ref{lem:three} is formalised in Lean as \texttt{Rado.Three.three\_points} (\texttt{Radolean/ThreePoints.lean}), using only the standard axioms.
 
 In a good colouring, one of the colours $0,1$ is sparse in every window of $D$ positions (Lemma~\ref{lem:product}), and it cannot be too sparse, since by Lemma~\ref{lem:stretch} it meets every window of $\beta+1$ positions.
 So it has three points close together, and Lemma~\ref{lem:three} bounds $M$. For $k\ge0$ write
@@ -591,15 +425,172 @@ For $a\ge65$, a good 3-colouring of $[1,N]$ would have $D\le46$.
 The first statement is Theorem~\ref{thm:values}. For $a\ge65$, Theorem~\ref{thm:large} excludes $D\ge4.5a$ and Theorem~\ref{thm:three} excludes $47\le D<4.5a$.
 \end{proof}
 
-In particular Theorem~\ref{thm:three} contains Theorem~\ref{thm:winmethod} without its hypothesis, since $3a>47$.
 We also tested Lemma~\ref{lem:three} on random configurations of the local setting with $3\le D\le8$ (script \texttt{swaptest2.py}): the bound $S(\delta)\le d+2n$ always held, and the bound on triples was sometimes attained.
 For $D\le44$ the method cannot work for any $a$, because $9\mu(D)\ge D$: the bound on $n$ then allows at least $(M+1)/9$ points of the light colour, and the term $9n$ alone reaches $M+1$.
 For $D\in\{45,46\}$ we have $9\mu(D)<D$, so the same estimate excludes these values once $a$ is large enough.
-The remaining case is thus a statement about colourings in which $\psi$ takes its third colour among the first $46$ multiples of $b$.
+The remaining case, in which $\psi$ takes its third colour among the first $46$ multiples of $b$, is settled in Section~\ref{sec:small}.
+
+\section{Small $D$: windows of the light colour}\label{sec:small}
+
+For small $D$ the bound $m_\ell\le\mu(D)$ of Section~\ref{sec:three} is too weak, because it allows the light colour a fixed fraction of every window of $D$ positions.
+We replace it by a statement about windows of a fixed length, which we prove by computer for each $D\le46$.
+
+\begin{lemma}[windows]\label{lem:window}
+Let $3\le D\le46$, and put $(T_0,m)=(44,4)$ if $D=3$, $(T_0,m)=(44,2)$ if $4\le D\le13$, and $(T_0,m)=(3D+4,2)$ if $14\le D\le46$.
+Let $f:[0,T_0]\to\{0,1,2\}$ and $\psi:[1,T_0]\to\{0,1,2\}$ satisfy $\psi([1,D-1])=\{0,1\}$ and $\psi(D)=2$, and suppose there are no $0\le i<j\le T_0$ with $f(i)=f(j)=\psi(j-i)$.
+Then one of the colours $0,1$ occurs at most twice among $f(m),f(m+1),\dots,f(T_0-m)$.
+\end{lemma}
+\begin{proof}
+For each $D$ this is the Lean theorem \texttt{Rado.Win.window\_$D$} in \texttt{Radolean/CertsWin/W\_$D$.lean}.
+The file \texttt{Radolean/WinDef.lean} defines a CNF formula \texttt{wcnf D T m}. Its variables are the colours of $f(j)$ and $\psi(u)$, and a sequential counter for each of the colours $0,1$ on $[m,T_0-m]$.
+The theorem \texttt{wcnf\_sat} in \texttt{Radolean/Window.lean} proves, for all $D$, $T$ and $m$, that a pair $(f,\psi)$ violating the conclusion gives a satisfying assignment.
+For each of the $44$ values of $D$, CaDiCaL produces an LRAT certificate that \texttt{wcnf} is unsatisfiable, and Lean checks it as in Section~\ref{sec:verified}, with the same trusted base. The certificates have $0.1$\,MB to $4.3$\,GB (the largest for $D=45$), and we checked that Lean rejects a certificate for a different value of $D$.
+\end{proof}
+We also confirmed the $44$ instances with a separately written encoding and two other solvers (Glucose and MiniSat; scripts \texttt{winlight.py} and \texttt{winlight\_indep.py}).
+The window lengths are close to the shortest possible. For $D=3$ the lemma fails with margin $m=2$, and for $5\le D\le14$ it fails for $T_0=3D+2$, because of the interval-type configurations described after Conjecture~\ref{conj:light}.
+
+\begin{theorem}\label{thm:small}
+For every admissible pair with $a\ge33$, no good 3-colouring of $[1,N]$ has $D\le46$.
+\end{theorem}
+\begin{proof}
+Suppose that $D\le46$, and name the colours as in Section~\ref{sec:rigid}. Recall that $D\ge3$. Let $(T_0,m)$ be as in Lemma~\ref{lem:window} and put $I_0=T_0-2m+1$. Then $I_0\ge37$ and $I_0\ge D+10$.
+
+\emph{One light colour.} For $0\le s\le M-T_0$ let $J_s=[s+m,\,s+T_0-m]$, a set of $I_0$ consecutive positions.
+The functions $j\mapsto f(s+j)$ on $[0,T_0]$ and $\psi$ on $[1,T_0]$ satisfy the hypotheses of Lemma~\ref{lem:window}, by (P) and because $T_0\le M$. So one of the colours $0,1$ occurs at most twice in $J_s$.
+The set $A_2$ has no two elements at distance $D$, so by the bound for sparse classes in the proof of Lemma~\ref{lem:three} it contains at most $(N'+D)/2$ of any $N'$ consecutive positions.
+If both colours $0,1$ occurred at most twice in $J_s$, then $A_2$ would contain at least $I_0-4>(I_0+D)/2$ elements of $J_s$.
+If one of them occurred at most twice in $J_s$ and the other at most twice in $J_{s+1}$, then $A_2$ would contain at least $I_0-5>(I_0-1+D)/2$ elements of $J_s\cap J_{s+1}$.
+Both are impossible because $I_0\ge D+10$. Hence there is a colour $\ell\in\{0,1\}$ that occurs at most twice in every $J_s$.
+
+\emph{Counting.} The interval $[m,M-m]$ is the union of $\lceil (M+1-2m)/I_0\rceil$ of the sets $J_s$. Therefore
+\[ n:=|A_\ell\cap[0,M]|\le 2\lceil (M+1-2m)/I_0\rceil+2m\le \frac{2(M+1)}{I_0}+2+2m . \]
+
+\emph{Three close points.} As in the proof of Theorem~\ref{thm:three}, Lemma~\ref{lem:stretch} applies with $\beta=2D+2a+2$ (because $D\le46<2a+4$), and $M+1>3(\beta+1)$.
+So there are three consecutive elements $p<q<r$ of $A_\ell\cap[0,M]$ with $r-p\le2\beta+2$. The class $\psi^{-1}(2)$ contains $D$ and $\psi^{-1}(h)$ meets $[1,D-1]$, where $h$ is the colour in $\{0,1\}$ other than $\ell$. Lemma~\ref{lem:three} with $T=M$ and $d=D$ gives
+\[ M+1\le 3D+9n+2\beta+2\le 7D+4a+24+18m+\frac{18(M+1)}{I_0} . \]
+Hence $(M+1)(1-18/I_0)\le 7D+4a+24+18m\le 4a+418$, using $D\le46$ and $m\le4$. Since $I_0\ge37$, the left side is at least $\frac{19}{37}(a^2+a+2)$, and this exceeds $4a+418$ for every $a\ge33$. This is a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Conjecture~\ref{conj} is true: for all coprime integers $a>b\ge3$ with $a^2+a+b>b^2+ab$,
+\[ R_3(ax+by=bz)=a^3+a^2+(2b+1)a+1 . \]
+The same formula holds for $b=2$ and every odd $a\ge7$.
+\end{theorem}
+\begin{proof}
+The lower bound is Theorem~\ref{thm:lower}. For $a\le\amaxverified$ the upper bound is Theorem~\ref{thm:values}; admissible pairs with $b\ge3$ have $a\ge4$, and the excluded pair $(5,2)$ has $b=2$.
+Let $a\ge65$. By Theorem~\ref{thm:reduction} it suffices to show that no 3-colouring of $[1,N]$ is good. For a good colouring we would have $D<M$ by Theorem~\ref{thm:DM}, $D<4.5a$ by Theorem~\ref{thm:large}, $D\le46$ by Theorem~\ref{thm:three}, and $D>46$ by Theorem~\ref{thm:small}.
+\end{proof}
+
+\section{Remarks and open questions}\label{sec:remarks}
+
+\paragraph{A local statement.}
+Besides Theorem~\ref{thm:values}, the proof of Theorem~\ref{thm:main} uses a computer at three places: finite checks in Theorems~\ref{thm:large} and~\ref{thm:three}, and Lemma~\ref{lem:window}. The data suggest shorter routes, which we record here. They also suggest that the case $D<4.5a$ is \emph{local}. Drop the identification (I), keep only $\psi$ on $[1,T]$ and $f$ on $[0,T]$, and require $\psi$ to use exactly two colours on $[1,D-1]$ and its third colour at $D$.
+\begin{conjecture}[local lemma]\label{conj:local}
+In this setting $T+1\le D+2a+\max(8,\,b+2)$.
+\end{conjecture}
+We checked Conjecture~\ref{conj:local} by SAT for every admissible pair with $7\le a\le 30$ and every $3\le D<4.5a$ (13914 cases, script \texttt{conjcheck\_m.py}).
+Both terms of the maximum are attained: $D+2a+8$ positions at $D=3$ for $a=20,25,31$, and $D+2a+b+2$ positions for $(a,b,D)=(11,7,8)$. The weaker bound with $8$ in place of $\max(8,b+2)$ fails in $36$ of these cases, all with $D$ close to $b$.
+The local lemma seems to need very little of (G). If we impose only the solutions $(b,v,v+a)$ and $(2b,v,v+2a)$ of (G), the largest feasible $T$ is the same as with all of (G) in every case we computed:
+$48,45,62,85$ for $(a,b)=(20,3)$ and $D=5,10,20,40$, and $60,52,77,105$ for $(a,b)=(25,7)$ and $D=3,10,25,50$ (at $D=100$ it is $157$ against $156$).
+With only one of the two families the configurations become much longer, for instance $T=241$ for $(20,3)$ and $D=40$ with $(b,v,v+a)$ alone.
+For $(a,b)=(20,3)$ the largest feasible number of positions is $51,49,46,63,76,86$ for $D=3,7,10,20,30,40$, which is at most $D+2a+8$ in each case.
+For $a=25$ and $b\in\{2,3,7,12,14\}$, and for $a=31$ and $b\in\{2,3,7,13,17\}$, we computed the excess $T+1-D$ for $D\in\{3,10,a,2a,3a,4.4a\}$; it is at most $2a+8$ there.
+
+The obstruction is also short-range. Impose (P) only for pairs at distance at most $L$. For $(a,b,D)=(25,7,10)$, $(25,7,25)$, $(25,7,50)$, $(25,7,100)$, $(20,3,10)$, $(20,3,40)$, $(31,5,20)$ and $(31,5,60)$, the least $L$ for which the largest feasible $T$ does not change is $51,52,51,100,41,41,33,60$, never more than $\max(D,2a+2)$.
+With $L$ one smaller the largest feasible $T$ grows, in six of the eight cases to more than three times its value.
+So for $D\ge2a+2$ the local lemma only involves $\psi$ on $[1,D-1]$, where it takes two colours, and the single condition that colour $2$ avoids the distance $D$.
+The statements about $D$ alone below, in which (G) is not used, need distances up to about $2w$ (see the remarks after Conjecture~\ref{conj:window}).
+As $b<0.62a+1$, the conjectured bound is less than $D+2.7a+9<L$. More generally, any bound of the form $T\le C'a$ for $D<4.5a$ would rule out small $D$ for large $a$, since $L\approx a^2$. So Conjecture~\ref{conj:local} would replace Sections~\ref{sec:three} and~\ref{sec:small} by a single statement.
+The extremal local configurations come in two kinds.
+\begin{itemize}
+\item In the \emph{parity} type, $f$ alternates between two colours whose $\psi$-classes contain no even numbers below about $2a$. The third colour takes almost every distance.
+This breaks down because the third colour contains $2b$, so its class has no two elements at distance $2a$.
+\item In the \emph{interval} type, $\psi$ is an interval colouring near the origin.
+\end{itemize}
+In contrast with the case of $D$ close to $M$, where the instance restricted to positions $[0,D+2b]$ is already unsatisfiable and its minimal unsatisfiable subsets have only $26$ to $60$ elements, for small $D$ these subsets grow with $a$ (about $70$ elements at $a=20$).
+This is why we argue through the light colour instead.
+
+\paragraph{Statements about $D$ alone.}
+The following statements involve only $D$. They do not involve $a$, $b$ or the condition (G).
+\begin{conjecture}[rigidity]\label{conj:rigid}
+Let $D\ge3$ and $T\ge 2D+2$. Let $f:[0,T]\to\{0,1,2\}$ and $\psi:[1,T]\to\{0,1,2\}$ satisfy $\psi([1,D-1])=\{0,1\}$ and $\psi(D)=2$, and suppose there are no $0\le i<j\le T$ with $f(i)=f(j)=\psi(j-i)$.
+Then some colour occurs at most twice in $f([D+1,T-D-1])$.
+\end{conjecture}
+
+\begin{proposition}\label{prop:rigid}
+Conjecture~\ref{conj:rigid} implies that no good 3-colouring of $[1,N]$ has $D<4.5a$, for every admissible pair with $a\ge38$.
+\end{proposition}
+\begin{proof}
+Restrict $f$ to $[0,M]$ and $\psi$ to $[1,M]$. These satisfy the hypotheses of Conjecture~\ref{conj:rigid} with $T=M$.
+By Lemma~\ref{lem:stretch}, every window of $\beta+1$ positions contains all three colours. It suffices that $[D+1,M-D-1]$ contains three disjoint such windows, that is, $M-2D-1\ge3(\beta+1)$.
+If $D\ge2a+4$, then $\beta=2D+a$ and the condition is $a^2+a+1\ge8D+3a+4$. This holds because $8D\le36a-4$ (as $D<4.5a$) and $a^2-38a+1\ge0$ for $a\ge38$.
+If $D\le 2a+3$, then $\beta\le2D+2a+2$ and the condition follows from $a^2-21a-33\ge0$, which holds for $a\ge23$.
+\end{proof}
+
+Lemma~\ref{lem:stretch} gives more than the rigidity statement uses: every window of $\beta+1$ positions is 3-coloured. A statement with this as its hypothesis needs no margins and gives a better range.
+\begin{conjecture}[window law]\label{conj:window}
+Let $D\ge3$ and $w\ge2D$, and let $f,\psi$ be as in Conjecture~\ref{conj:rigid}. If every set of $w$ consecutive positions in $[0,T]$ meets all three classes $f^{-1}(0),f^{-1}(1),f^{-1}(2)$, then $T\le 3w-2$.
+\end{conjecture}
+The bound is what one colour occurring only twice allows: if it occurs at $p<q$ only, then $p\le w-1$, $q-p\le w$ and $T-q\le w-1$, so $T\le3w-2$.
+The conjecture says that the hypothesis cannot hold on $3w$ or more positions, where it would force every colour to occur at least three times.
+\begin{proposition}\label{prop:window}
+Conjecture~\ref{conj:window} implies that no good 3-colouring of $[1,N]$ has $D<4.5a$, for every admissible pair with $a\ge29$.
+\end{proposition}
+\begin{proof}
+Restrict $f$ to $[0,M]$ and $\psi$ to $[1,M]$, and put $w=\beta+1\ge2D$. By Lemma~\ref{lem:stretch} every $w$ consecutive positions in $[0,M]$ meet all three colours, so Conjecture~\ref{conj:window} gives $M\le3\beta+1$.
+If $D\ge2a+4$, then $\beta=2D+a\le10a-1$ (as $2D\le9a-1$), and $a^2+a+1>30a-2$ for $a\ge29$.
+If $D\le2a+3$, then $\beta\le6a+8$, and $a^2+a+1>18a+25$ for $a\ge19$. Both cases contradict $M\le 3\beta+1$.
+\end{proof}
+We checked Conjecture~\ref{conj:window} by SAT (it suffices to show that $T=3w-1$ is impossible) for $3\le D\le18$ and $w\in\{3D-1,3D,4D,6D,8D\}$, and for $3\le D\le14$ and every $w$ with $2D\le w\le8D$.
+The condition $w\ge2D$ is what Proposition~\ref{prop:window} needs. In our tests the conclusion holds for all $w\ge 2D/3$ when $D\le 16$, and it fails for some $w$ between $D/2$ and $2D/3$.
+The largest $T$ we found is usually $3w-3$, and it is smaller when $D$ is a power of $2$ (for instance $T\le107$ for $D=16$ and $w=45$).
+Like the rigidity statement, the window law is false without the conditions on $\psi([1,D])$: then two colours can be sparse with disjoint difference sets, and we found configurations with $T\ge6w$.
+Long distances are essential. For $D\le10$ and $w\in\{2D,3D\}$ the conclusion already holds if (P) is imposed only for distances at most $2w$, while with distances up to about $2w-4$ there are configurations of every length. They are periodic with period about $2w$: a background of period $2$ in two colours, and the third colour every $w-1$ positions. The full (P) excludes them because a shift by the period repeats all three colours.
+
+The data point to a statement that does not mention windows at all.
+\begin{conjecture}[light colour]\label{conj:light}
+Let $D\ge3$ and $T\ge4D$, and let $f,\psi$ be as in Conjecture~\ref{conj:rigid}. Then one of the colours $0,1$ occurs at most twice among $f(4),f(5),\dots,f(T-4)$.
+\end{conjecture}
+Lemma~\ref{lem:product} says that one of the colours $0,1$ is sparse in every window of $D$ positions. Conjecture~\ref{conj:light} says that on a long stretch it almost disappears.
+Under the hypothesis of Conjecture~\ref{conj:window} it gives $T\le3w+6$, since that colour must meet every $w$ consecutive positions of $[4,T-4]$.
+This weaker bound still proves Proposition~\ref{prop:window}: the proof then needs $M\ge3\beta+10$, which holds for $a\ge30$ in both cases.
+Much less would do. Suppose only that one of the colours $0,1$ occurs at most five times among $f(4),\dots,f(T-4)$. That colour meets every $\beta+1$ consecutive positions of $[4,M-4]$, so $M-7<6(\beta+1)$.
+This fails for every $a\ge60$ (in the worst case $D\ge2a+4$ it needs $a^2+a+1\ge12D+6a+13$, and $12D\le54a-6$).
+The weak form with ``five times'' in place of ``twice'' would therefore give another proof of Theorem~\ref{thm:main}.
+We checked Conjecture~\ref{conj:light} by SAT for $4\le D\le12$ and $T$ from $4D$ to $10D$ in steps of $\lfloor D/3\rfloor$ (every $T\le80$ for $D=4$), in the stronger form with $[2,T-2]$ in place of $[4,T-4]$, and for $D=3$ and every $T\le90$ as stated.
+For $D=3$ the stronger form fails because of the end pattern $2,2,1,1,0$.
+The condition $T\ge4D$ is not sharp. For $5\le D\le14$ the largest $T$ for which both colours occur at least three times in $[2,T-2]$ is $3D+2$ (and $3D+3$ for $D=5,7$); for $D=4$ there is none.
+The extremal configurations are unique up to reflection and exchanging $0$ and $1$. They are of \emph{interval} type: $\psi=r$ on $[1,D-2]$ and $\psi(D-1)=h$ for the two colours $r,h\in\{0,1\}$, colour $2$ comes in blocks of length up to $D$, colour $h$ in a block of length $D-1$, and the three points of colour $r$ separate the blocks.
+
+\paragraph{Evidence and structure.} We checked Conjecture~\ref{conj:rigid} by SAT, in the stronger form with $[D,T-D]$ in place of $[D+1,T-D-1]$, for $4\le D\le14$ and every $T\le 8D$.
+For $D=3$ we checked the stated form for every $T\le80$; the stronger form fails for $D=3$ because of end effects. We also checked the stronger form for $D\in\{5,9,10\}$ and $T\le12D+20$ in steps of $\lfloor D/2\rfloor$,
+for $D\in\{20,30,40\}$ with middles of $13$ to $31$ positions, and for $D=6$, $T=100$ with the three points of each colour forced to be at least $25$ apart.
+The margin cannot be much smaller: with margin $\lfloor D/2\rfloor$ there are counterexamples for $D=5$ and $D=9$.
+Without the conditions on $\psi([1,D])$ the statement is false. Then two classes can be sparse with disjoint difference sets, and the third takes every distance.
+In all extremal examples we found, two colours form a periodic background as in the proof of Lemma~\ref{lem:stretch}, and the third colour occurs exactly twice, at a distance $\equiv Q/2\pmod Q$.
+A third point is then impossible, since the sum of two such distances is $\equiv0\pmod Q$, and such a distance has the third colour.
+What is missing is a proof that the background stays periodic, and in phase, across the points of the third colour.
+For short middles the obstruction is local: the unsatisfiable cores use only the middle window, a few positions to its left, and the same window shifted by $D$.
+
+
+\paragraph{Difference sets that avoid their own translate.} An earlier version of our argument for $3a\le D<4.5a$ needed the following statement, which may be of independent interest. Here $\Delta(S)=\{y-x:\ x,y\in S,\ y>x\}$.
+\begin{conjecture}\label{conj:P}
+Let $a\ge2$ and $1\le t\le a-1$, and let $S\subseteq[0,2a+t]$ contain $0$ and $2a+t$. If no two elements of $\Delta(S)$ differ by $2a$, then $|S|\le a+1$.
+\end{conjecture}
+Write $L_0=S\cap[0,t)$ and $B=(S\cap(2a,2a+t])-2a$. Only pairs from $L_0\times(B+2a)$ have length above $2a$, so the hypothesis says exactly that $L_0\cap B=\emptyset$, that $t,2a\notin S$, and that $S$ has no two elements at any distance in $F=\{y-x:\ x\in L_0,\ y\in B,\ y>x\}$; note $t\in F$.
+Counting the pairs $\{p,p+t\}$, $0\le p\le2a$, gives the identity
+\[ 2|S| = 2a+1+|L_0|+|B|-\#\{p\in[0,2a]:\ p,\,p+t\notin S\}, \]
+so the conjecture says that at least $|L_0|+|B|-1$ of these pairs miss $S$. For odd $t$ the bound is attained by the even numbers in $[0,2a-2]$ together with $2a+t$; for even $t$ it is sometimes attained (for instance by blocks of $t$ consecutive positions with period $2t$) and sometimes not.
+We verified Conjecture~\ref{conj:P} by SAT for every $a\le\lemPmax$ and every $t$.
+It is false for $t\ge a$ (the maximum then grows like half the span), and it is false with an odd number in place of $2a$ (sets of one parity), so a proof has to use that $2a$ is even.
+Equivalently, for every $G\subseteq[1,t-1]$ the graph on $[1,2a+t-1]$ whose edges join numbers at a distance in $\{t,2a\}\cup G\cup(2a+([1,t-1]\setminus G))$ has, after deleting the neighbours of $0$ and of $2a+t$, independence number at most $a-1$.
+In all cases we computed ($a\le13$ and every $t$, and $a=16$ with $t\le13$), a maximum matching of this graph already certifies the bound.
+
+
 
 \section*{Artifacts and acknowledgements}
-\paragraph{Artifacts.} The Lean project \texttt{radolean} contains \texttt{Lower.lean}, \texttt{CNFDef.lean}, \texttt{Upper.lean}, the generated certificate modules and the LRAT files.
-The Python scripts for the SAT experiments are in the accompanying repository.
+\paragraph{Artifacts.} The Lean project \texttt{radolean} contains \texttt{Lower.lean}, \texttt{CNFDef.lean}, \texttt{Upper.lean}, \texttt{WinDef.lean}, \texttt{Window.lean}, the generated certificate modules (\texttt{Certs/} for Theorem~\ref{thm:values}, \texttt{CertsWin/} for Lemma~\ref{lem:window}) and the LRAT files.
+The Python scripts for the SAT experiments and for the finite checks in Theorems~\ref{thm:large}, \ref{thm:three} and~\ref{thm:small} (\texttt{thresh2fast.py}, \texttt{swapsweep.py}, \texttt{smallD.py}) are in the accompanying repository.
 
 \paragraph{Acknowledgements.} The search programs and the Lean formalisation were developed with the assistance of an
 AI coding tool. All results were checked as described in Section~\ref{sec:verified}.

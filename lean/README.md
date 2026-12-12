@@ -18,6 +18,17 @@ then the bundled `cadical --lrat`, then Lean on the generated module. Log: `cert
 Certificates are kept gzipped in `certs/`; `./recheck.sh` (or `./recheck.sh a b`) re-runs Lean on them.
 (5,2) is the one admissible pair with a >= 4 where N is not the Rado number; the CNF is satisfiable there.
 
+## The window lemma (Lemma 17 of the paper on ax + by = bz)
+
+* `Radolean/WinDef.lean`: the CNF `Rado.Win.wcnf D T m` (imports only Std). It says that `f` on `[0, T]` and `psi`
+  on `[1, T]` have no `i < j` with `f i = f j = psi (j - i)`, that `psi` takes both colours 0 and 1 on `[1, D-1]` and
+  colour 2 at `D`, and that colours 0 and 1 each occur at least three times among `f m, ..., f (T - m)`.
+* `Radolean/Window.lean`: `wcnf_sat`, proved uniformly in `D`, `T`, `m`: a counterexample satisfies `wcnf D T m`.
+  Hence `window_of_unsat`.
+* `Radolean/CertsWin/W_D.lean` for `3 <= D <= 46`: `Rado.Win.window_D`, the window lemma for that `D`
+  (`(T, m) = (44, 4)` for `D = 3`, `(44, 2)` for `D <= 13`, `(3D + 4, 2)` otherwise), from a CaDiCaL LRAT certificate.
+* Pipeline: `certwin.py lo hi` runs `gencnfwin` (GenCnfWin.lean), CaDiCaL and Lean. Log: `certwin.log`.
+
 ## The equation a x + a y = b z
 
 * `Radolean/EvenLift.lean`: for `a = 2^e a'` with `a'` odd and `gcd(a, b) = 1`, any good 2-colouring of

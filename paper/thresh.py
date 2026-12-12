@@ -25,7 +25,7 @@ def ok_near(a, b, D):
         mult = 0
         if (D - j1) % b == 0:
             dd = (D - j1)//b       # delta_m = b*(dd - (m-k)); bad if 1 <= dd-(m-k) <= p-1
-            mult = sum(1 for m in range(mlo, mhi + 1) if 1 <= dd - (m - k) <= a - 1)   # d < p <= a
+            mult = sum(1 for m in range(mlo, mhi + 1) if 1 <= dd - (m - k) <= a)   # d < p <= a+1
         if D - j1 - b*(mhi - k) < 1: return False   # all distances positive
         if avail - mult - F - 2 < 1: return False
     return True

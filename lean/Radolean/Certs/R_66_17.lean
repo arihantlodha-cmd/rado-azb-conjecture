@@ -1,0 +1,19 @@
+import Radolean.Upper
+
+open Std.Sat
+
+namespace Rado
+
+theorem rcnf_unsat_66_17 : (rcnf 66 17).Unsat :=
+  Std.Tactic.BVDecide.Reflect.verifyCert_correct _ (include_str "../../certs/r_66_17.lrat") (by native_decide)
+
+/-- `R₃(66x + 17y = 17z) = 294163`. -/
+theorem rado3_66_17 :
+    (∀ c : ℕ → ℕ, (∀ t, c t < 3) → ¬ Good 66 17 294163 c) ∧
+    (∃ c : ℕ → ℕ, (∀ t, c t < 3) ∧ Good 66 17 (294163 - 1) c) := by
+  have hN : N3 66 17 = 294163 := by norm_num [N3]
+  rw [← hN]
+  exact ⟨upper_of_unsat 66 17 (by norm_num) (by norm_num) rcnf_unsat_66_17,
+    rado3_lower 66 17 (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
+
+end Rado

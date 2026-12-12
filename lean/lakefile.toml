@@ -20,3 +20,7 @@ name = "Radolean"
 [[lean_exe]]
 name = "gencnf"
 root = "GenCnf"
+
+[[lean_exe]]
+name = "gencnfwin"
+root = "GenCnfWin"

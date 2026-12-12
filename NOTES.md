@@ -448,3 +448,17 @@ Proof = Lemma three points (S(delta) <= d+2n via pair counting e(k,k'), triple c
 Coverage: analytic for a >= 788 (2(M+1) >= 47(33.5a+45)); exact check 65 <= a <= 800 by struct/swapsweep.py (0 failures; also a=60..64 fine).
 Corollary: for a >= 65 a counterexample needs D <= 46. mu(45)=4, mu(46)=5 so D=45,46 fall to the same estimate for large a; D<=44 needs a new idea (9 mu(D) >= D).
 Paper also updated: Lean values a <= 64 (741 pairs), Lemma P SAT-checked for a <= 37 (lemP_verify2.log).
+
+## 2026-12-12 ~23:45: SMALL D CLOSED => CONJECTURE 1.1 PROVED (pending Lean certs for all 44 windows)
+WINDOW LEMMA (finite, no (G)): for 3<=D<=46, (T0,m) = (44,4) D=3; (44,2) 4<=D<=13; (3D+4,2) 14<=D<=46:
+  every (f,psi) on [0,T0] with (P), psi([1,D-1])={0,1}, psi(D)=2 has one of colours 0,1 at most twice in f([m,T0-m]).
+  SAT: struct/winlight.py (core.py encoding, CaDiCaL) UNSAT for all D (winlight_3D4.log, winlight_T44.log); m=2 fails at D=3 (as known).
+  Independent: struct/winlight_indep.py (fresh encoding, totalizer, Glucose4 + MiniSat22) agrees on spot checks; SAT models verified directly.
+  Lean: radolean/Radolean/WinDef.lean (wcnf D T m), Window.lean (wcnf_sat soundness, window_of_unsat), certwin.py -> CertsWin/W_D.lean
+  (theorem Rado.Win.window_D). D=10 VERIFIED (3.7MB LRAT, 60s).
+THEOREM small (a >= 33): no good colouring with D <= 46. Proof: windows => one global light colour l (both-light or switching
+  forces |A_2 cap J| > (|J|+D)/2), n <= 2 ceil((M+1-2m)/I0) + 2m, stretch lemma => 3 consecutive l-points within 2beta+2,
+  three-point lemma: (M+1)(1-18/I0) <= 7D+4a+24+18m <= 4a+418, false for a >= 33 since I0 >= 37. (struct/smallD.py)
+MAIN THEOREM: Conj 1.1 for all admissible pairs (b>=3), and b=2 for odd a>=7: Lean a<=64; a>=65 via DM, large, three, small.
+Paper: rado3.tex new Section sec:small (lem:window, thm:small, thm:main). Also fixed slip in thm:large: "p<=a" -> "p<=a+1".
+TODO: Lean-certify all 44 windows (certwin.py 3 46), cold re-read, restructure paper (title/abstract/intro, move conjectures to remarks).
