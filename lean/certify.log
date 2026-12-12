@@ -733,3 +733,14 @@ a=64 b=13 N=267969: lrat 28.1MB sat 58s lean 69s -> VERIFIED
 a=64 b=15 N=268225: lrat 27.3MB sat 63s lean 70s -> VERIFIED
 a=64 b=17 N=268481: lrat 22.5MB sat 55s lean 73s -> VERIFIED
 a=64 b=19 N=268737: lrat 35.3MB sat 91s lean 69s -> VERIFIED
+a=64 b=21 N=268993: lrat 24.4MB sat 58s lean 69s -> VERIFIED
+a=64 b=23 N=269249: lrat 54.9MB sat 133s lean 75s -> VERIFIED
+a=64 b=25 N=269505: lrat 34.3MB sat 80s lean 70s -> VERIFIED
+a=64 b=27 N=269761: lrat 24.8MB sat 72s lean 70s -> VERIFIED
+a=64 b=29 N=270017: lrat 59.7MB sat 113s lean 67s -> VERIFIED
+a=64 b=31 N=270273: lrat 46.1MB sat 111s lean 76s -> VERIFIED
+a=64 b=33 N=270529: lrat 24.2MB sat 62s lean 70s -> VERIFIED
+a=64 b=35 N=270785: lrat 29.3MB sat 68s lean 73s -> VERIFIED
+a=64 b=37 N=271041: lrat 32.8MB sat 73s lean 70s -> VERIFIED
+a=64 b=39 N=271297: lrat 23.5MB sat 59s lean 71s -> VERIFIED
+queue6: a=64 done 20:27

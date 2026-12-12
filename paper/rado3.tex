@@ -21,7 +21,7 @@
 \author{Arihant Lodha}
 \date{December 2026}
 
-\newcommand{\lemPmax}{22}
+\newcommand{\lemPmax}{37}
 \begin{document}
 \maketitle
 
@@ -37,7 +37,9 @@ formalised once for all admissible pairs, and each upper bound is an LRAT certif
 We also make progress on the general case. Let $D$ be the first $u$ for which the colours of $b,2b,\dots,bu$ use all three colours.
 We prove the upper bound by hand when $D$ is as large as possible, namely $D=a^2+a+1$, and
 for every $a\ge 36$ we prove it whenever $D\ge 4.5a$. The conjecture is thereby reduced to colourings in which the third colour
-appears early among the multiples of $b$, and for $a\ge29$ we reduce that case to a statement about windows of 3-colourings which involves only $D$ and which we test by SAT for $D\le18$.
+appears early among the multiples of $b$. A counting lemma for three points of a sparse colour class then excludes $47\le D<4.5a$ for every $a\ge65$,
+so for $a\ge65$ a counterexample would have to take its third colour among the first $46$ multiples of $b$.
+For $a\ge29$ we also reduce the whole case $D<4.5a$ to a statement about windows of 3-colourings which involves only $D$ and which we test by SAT for $D\le18$.
 \end{abstract}
 
 \section{Introduction}
@@ -77,6 +79,8 @@ $a\ge 36$ whenever $D\ge 4.5a$.
 \item (Section~\ref{sec:rigid}.) Stretches on which the colours of $1+aj$ take only two values have length less than $\max(3D-2,\,2D+2a+2)$, and less than $2D+a$ when $D\ge2a+4$.
 With this, the remaining case $D<4.5a$ follows for $a\ge29$ from a statement about 3-colourings that involves only $D$ (Conjecture~\ref{conj:window}), which we test by SAT for $D\le18$. A related rigidity statement (Conjecture~\ref{conj:rigid}) gives $a\ge38$. A weak form of a third statement (Conjecture~\ref{conj:light}) would settle every remaining case.
 \item (Section~\ref{sec:winmethod}.) A window argument reduces the range $3a\le D<4.5a$, for $a\ge47$, to a self-contained statement about sets of integers whose difference set avoids its own translate by $2a$ (Conjecture~\ref{conj:P}), which we verify by SAT for $a\le\lemPmax$.
+\item (Section~\ref{sec:three}.) A counting lemma for three points of one colour class proves, with no hypothesis, that no good colouring has $47\le D<4.5a$ when $a\ge65$.
+Together with the verified values, Conjecture~\ref{conj} is reduced to colourings with $D\le46$ (Corollary~\ref{cor:three}).
 \end{enumerate}
 
 \section{Preliminaries}
@@ -310,9 +314,10 @@ The computer check fails with $4.25a$ in place of $4.5a$ (first at $a=43$). With
 
 Theorems~\ref{thm:values} and~\ref{thm:large} reduce Conjecture~\ref{conj}, and the analogous formula for $b=2$, to a single statement.
 \begin{quote}
-\emph{(Small $D$.) For $a\ge 61$, no good 3-colouring of $[1,N]$ has $D<4.5a$.}
+\emph{(Small $D$.) For $a\ge 65$, no good 3-colouring of $[1,N]$ has $D<4.5a$.}
 \end{quote}
 For $a\le \amaxverified$, Theorem~\ref{thm:values} gives the value outright, and Theorem~\ref{thm:large} covers $D\ge 4.5a$ for all $a\ge36$.
+Theorem~\ref{thm:three} in Section~\ref{sec:three} narrows the statement to $D\le46$.
 
 The data suggest that the small-$D$ case is \emph{local}. Drop the identification (I), keep only $\psi$ on $[1,T]$ and $f$ on $[0,T]$, and require $\psi$ to use exactly two colours on $[1,D-1]$ and its third colour at $D$.
 \begin{conjecture}[local lemma]\label{conj:local}
@@ -518,6 +523,79 @@ We verified Conjecture~\ref{conj:P} by SAT for every $a\le\lemPmax$ and every $t
 It is false for $t\ge a$ (the maximum then grows like half the span), and it is false with an odd number in place of $2a$ (sets of one parity), so a proof has to use that $2a$ is even.
 Equivalently, for every $G\subseteq[1,t-1]$ the graph on $[1,2a+t-1]$ whose edges join numbers at a distance in $\{t,2a\}\cup G\cup(2a+([1,t-1]\setminus G))$ has, after deleting the neighbours of $0$ and of $2a+t$, independence number at most $a-1$.
 In all cases we computed ($a\le13$ and every $t$, and $a=16$ with $t\le13$), a maximum matching of this graph already certifies the bound.
+
+
+\section{Three points of the light colour}\label{sec:three}
+
+In this section we prove that $D$ is small, without any unproved hypothesis. The tool is a counting lemma for three points of one colour class.
+It concerns the local setting of Conjecture~\ref{conj:rigid}, but it does not use the conditions on $\psi([1,D])$.
+
+\begin{lemma}[three points]\label{lem:three}
+Let $f:[0,T]\to\{0,1,2\}$ and $\psi:[1,T]\to\{0,1,2\}$ admit no $0\le i<j\le T$ with $f(i)=f(j)=\psi(j-i)$.
+Let $\ell$ be a colour, let $\gamma,\gamma'$ be the other two, and suppose that $\psi^{-1}(\gamma)$ and $\psi^{-1}(\gamma')$ both meet $[1,d]$.
+If $A_\ell=f^{-1}(\ell)$ has $n$ elements, three of which are $p<q<r$, then
+\[ T-(r-p)+1\le 3d+9n. \]
+\end{lemma}
+\begin{proof}
+Write $A_k=f^{-1}(k)$. If $\psi(u)=k$, then $A_k$ contains no two elements at distance $u$.
+
+\emph{Sparse classes.} Suppose $A$ contains no two elements at distance $u\le d$, and let $I$ be a set of $N$ consecutive integers.
+The residue classes modulo $u$ split $I$ into $\min(N,u)$ paths of consecutive elements at distance $u$, and $A$ contains at most $(m+1)/2$ vertices of a path with $m$ vertices.
+So $|A\cap I|\le (N+\min(N,u))/2\le(N+d)/2$.
+
+\emph{Repeated colours.} For $1\le\delta\le T$ with $\psi(\delta)\ne\ell$, let $S(\delta)$ be the number of $x\in[0,T-\delta]$ with $f(x)=f(x+\delta)\ne\ell$. We claim that $S(\delta)\le d+2n$.
+Name the colours so that $\psi(\delta)=\gamma$. Then $f(x)=f(x+\delta)=\gamma$ never happens, so $S(\delta)$ counts the $x$ with $f(x)=f(x+\delta)=\gamma'$.
+Put $I_1=[0,T-\delta]$, $I_2=I_1+\delta$ and $N=T-\delta+1$, and let $e(k,k')$ be the number of $x\in I_1$ with $f(x)=k$ and $f(x+\delta)=k'$.
+Then $|A_\gamma\cap I_2|=e(\gamma',\gamma)+e(\ell,\gamma)\le e(\gamma',\gamma)+|A_\ell\cap I_1|$ and $|A_{\gamma'}\cap I_1|\ge S(\delta)+e(\gamma',\gamma)$. Since $|A_\gamma\cap I_2|=N-|A_{\gamma'}\cap I_2|-|A_\ell\cap I_2|$, this gives
+\[ S(\delta)\le |A_{\gamma'}\cap I_1|+|A_{\gamma'}\cap I_2|-N+|A_\ell\cap I_1|+|A_\ell\cap I_2|\le d+2n, \]
+by the bound for sparse classes applied to $A_{\gamma'}$.
+
+\emph{Triples.} Let $\delta_1=q-p$, $\delta_2=r-q$ and $\delta_3=r-p$. These are distances between elements of $A_\ell$, so $\psi(\delta_i)\ne\ell$.
+For $x\in[0,T-\delta_3]$ consider the three positions $x$, $x+\delta_1$, $x+\delta_3$. If none of them lies in $A_\ell$, two of them have the same colour, other than $\ell$.
+Then $x$ is counted by $S(\delta_1)$, or $x+\delta_1$ by $S(\delta_2)$, or $x$ by $S(\delta_3)$. Each element of $A_\ell$ is one of the three positions for at most three values of $x$. Hence
+\[ T-\delta_3+1\le 3n+S(\delta_1)+S(\delta_2)+S(\delta_3)\le 3d+9n. \qedhere \]
+\end{proof}
+
+In a good colouring, one of the colours $0,1$ is sparse in every window of $D$ positions (Lemma~\ref{lem:product}), and it cannot be too sparse, since by Lemma~\ref{lem:stretch} it meets every window of $\beta+1$ positions.
+So it has three points close together, and Lemma~\ref{lem:three} bounds $M$. For $k\ge0$ write
+\[ \mu(D)=\max\{k:\ k\cdot\max\bigl(k,\lceil D/2\rceil-k\bigr)\le 2D-1\}. \]
+For $D\ge36$ we have $\mu(D)\le5$. Indeed, let $k\ge6$. If $k\ge D/4$ then $k^2\ge D^2/16>2D-1$. Otherwise $k(\lceil D/2\rceil-k)\ge k(D/2-k)$, which is concave in $k$, so on $6\le k<D/4$ it is at least $\min(3D-36,\,D^2/16)>2D-1$.
+
+\begin{theorem}\label{thm:three}
+For every admissible pair with $a\ge65$, no good 3-colouring of $[1,N]$ has $47\le D<4.5a$.
+\end{theorem}
+\begin{proof}
+Suppose that $47\le D<4.5a$. Then $D<M$, and we name the colours as in Section~\ref{sec:rigid}. By (P), the restrictions of $f$ to $[0,M]$ and of $\psi$ to $[1,M]$ satisfy the hypothesis of Lemma~\ref{lem:three} with $T=M$.
+
+\emph{The light colour.} For $k\in\{0,1\}$ let $m_k$ be the largest value of $|A_k\cap W|$ over windows $W$ of $D$ consecutive positions in $[0,M]$. By Lemma~\ref{lem:product}, $m_0m_1\le2D-1$.
+Since $\psi(D)=2$, the set $A_2$ contains at most one of $x,x+D$ for each $x$, so it has at most $D$ elements in $[0,2D-1]$, and one of the windows $[0,D-1]$, $[D,2D-1]$ contains at least $\lceil D/2\rceil$ elements of $A_0\cup A_1$. Hence $m_0+m_1\ge\lceil D/2\rceil$.
+Let $\ell\in\{0,1\}$ be a colour with $m_\ell\le m_h$, where $h$ is the other one. Then $m_h\ge\max(m_\ell,\lceil D/2\rceil-m_\ell)$, so $m_\ell\le\mu(D)$.
+Covering $[0,M]$ by $\lceil (M+1)/D\rceil$ windows of $D$ positions, we get $n:=|A_\ell\cap[0,M]|\le\mu(D)\lceil (M+1)/D\rceil$.
+
+\emph{Three close points.} By Lemma~\ref{lem:stretch}, every window of $\beta+1$ consecutive positions meets $A_\ell$. We have $\beta<10a$ (as $2D<9a$, and $\beta\le 6a+8$ when $D\le2a+3$), so $M+1>3(\beta+1)$ and $n\ge3$.
+Consecutive elements of $A_\ell$ are at most $\beta+1$ apart, so three consecutive elements $p<q<r$ have $r-p\le2\beta+2$. If $x_1<\dots<x_n$ are the elements of $A_\ell\cap[0,M]$, then $\sum_{i\le n-2}(x_{i+2}-x_i)\le2M$, so some three consecutive elements also have $r-p\le\lfloor 2M/(n-2)\rfloor$.
+
+\emph{Conclusion.} The class $\psi^{-1}(2)$ contains $D$, and $\psi^{-1}(h)$ meets $[1,D-1]$. Lemma~\ref{lem:three} with $d=D$ therefore gives
+\begin{equation}\label{eq:three}
+M+1\le 3D+9n+\min\bigl(2\beta+2,\ \lfloor 2M/(n-2)\rfloor\bigr)\qquad\text{for some } 3\le n\le\mu(D)\lceil (M+1)/D\rceil .
+\end{equation}
+We show that \eqref{eq:three} fails. Since $D\ge47$ and $\mu(D)\le5$, we have $9n\le45(M+1)/47+45$, while $3D<13.5a$ and $2\beta+2\le20a$. So the right-hand side is less than $33.5a+45+45(M+1)/47$, and this is at most $M+1$ as soon as $2(M+1)\ge47(33.5a+45)$, which holds for $a\ge788$.
+For $65\le a\le800$ we checked by computer that \eqref{eq:three} fails for every $D\in[47,4.5a)$ and every $n$ in the stated range (script \texttt{swapsweep.py}; it uses the exact value of $\mu(D)$). The parameter $b$ does not enter.
+\end{proof}
+
+\begin{corollary}\label{cor:three}
+Conjecture~\ref{conj}, and the analogous formula for $b=2$, hold for every admissible pair $(a,b)\ne(5,2)$ with $a\le\amaxverified$.
+For $a\ge65$, a good 3-colouring of $[1,N]$ would have $D\le46$.
+\end{corollary}
+\begin{proof}
+The first statement is Theorem~\ref{thm:values}. For $a\ge65$, Theorem~\ref{thm:large} excludes $D\ge4.5a$ and Theorem~\ref{thm:three} excludes $47\le D<4.5a$.
+\end{proof}
+
+In particular Theorem~\ref{thm:three} contains Theorem~\ref{thm:winmethod} without its hypothesis, since $3a>47$.
+We also tested Lemma~\ref{lem:three} on random configurations of the local setting with $3\le D\le8$ (script \texttt{swaptest2.py}): the bound $S(\delta)\le d+2n$ always held, and the bound on triples was sometimes attained.
+For $D\le44$ the method cannot work for any $a$, because $9\mu(D)\ge D$: the bound on $n$ then allows at least $(M+1)/9$ points of the light colour, and the term $9n$ alone reaches $M+1$.
+For $D\in\{45,46\}$ we have $9\mu(D)<D$, so the same estimate excludes these values once $a$ is large enough.
+The remaining case is thus a statement about colourings in which $\psi$ takes its third colour among the first $46$ multiples of $b$.
 
 \section*{Artifacts and acknowledgements}
 \paragraph{Artifacts.} The Lean project \texttt{radolean} contains \texttt{Lower.lean}, \texttt{CNFDef.lean}, \texttt{Upper.lean}, the generated certificate modules and the LRAT files.

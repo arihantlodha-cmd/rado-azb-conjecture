@@ -426,3 +426,25 @@ LEMMA P (conj, clean): S subset Z, span sigma = 2a+t with 1 <= t <= a-1 (i.e. 2a
   bad segments in different cycles, |S| = 10, compensated by empty cycles). Claim Q' (bad segment uses step 0->t) false too.
 * Failed: single-step chains (chainodd2), hole deletion, double deletion (dbldel: fails sometimes), Cauchy-Davenport fold (cdcheck).
 * Literature: nothing found on "Delta(S) avoids Delta(S)+m" (search 12/12).
+
+## 2026-12-12 ~21:00: THREE-POINT (SWAP) LEMMA, covers 47 <= D < 4.5a for a >= 65 (to be written up)
+Lemma. f:[0,T]->3 colours, psi:[1,T]->3 colours, no i<j with f(i)=f(j)=psi(j-i). Colour l, other two c,c' each avoid some distance <= d.
+If A_l has p<q<r and n=|A_l|, then T-(r-p)+1 <= 3d + 9n.
+Proof: d_i in Delta(A_l) so psi(d_i) != l; S(delta)=#{x: f(x)=f(x+delta)!=l} <= d + |A_l cap I1| + |A_l cap I2|
+(map A_gamma cap I1 by +delta into A_gamma' cup A_l, and |A_gamma' cap I| <= (N+d)/2 by delta-chains).
+Every x in [0,T-d3]: f(x),f(x+d1),f(x+d3) either hit l or two are equal (counted in S(d1),S(d2) at x+d1,S(d3)).
+Application: T=M, d=D (A_2 avoids D, A_h avoids some u<D), l = light colour in {0,1}: n_l <= m_l*ceil((M+1)/D),
+m_l from product lemma (m_l*m_h <= 2D-1, m_l+m_h >= D/2; m_l<=4 for D>=49, <=5 for D in [36,48]),
+three consecutive l-points within 2beta+2 (lemma stretch), or within 2M/(n-2).
+swapcover.py: for a in {65,...,400 sampled} every D in [47,4.5a) gives a contradiction. Full sweep a<=3000 was started then paused.
+Checked on random SAT-valid configurations (swaptest2.py): S bound and triple bound always hold; triple bound sometimes tight.
+Remaining after this: D <= 46 (a >= 65). Ideas: recurrence (three dense classes share a difference) + swap with sparsest colour.
+Lean queue: a=64 complete (741 VERIFIED); paused at user request before a=65.
+
+## 2026-12-12 late: three-point lemma WRITTEN UP (rado3.tex, Section "Three points of the light colour")
+Theorem (thm:three): for every admissible pair with a >= 65, no good colouring has 47 <= D < 4.5a. Unconditional.
+Proof = Lemma three points (S(delta) <= d+2n via pair counting e(k,k'), triple count) + light colour m_l <= mu(D) (<=5 for D>=36)
++ stretch lemma (3 consecutive light points within 2beta+2, or within 2M/(n-2)).
+Coverage: analytic for a >= 788 (2(M+1) >= 47(33.5a+45)); exact check 65 <= a <= 800 by struct/swapsweep.py (0 failures; also a=60..64 fine).
+Corollary: for a >= 65 a counterexample needs D <= 46. mu(45)=4, mu(46)=5 so D=45,46 fall to the same estimate for large a; D<=44 needs a new idea (9 mu(D) >= D).
+Paper also updated: Lean values a <= 64 (741 pairs), Lemma P SAT-checked for a <= 37 (lemP_verify2.log).
