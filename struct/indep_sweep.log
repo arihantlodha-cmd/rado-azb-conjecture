@@ -82,3 +82,8 @@ D=43 T=133 m=2 Glucose4: UNSAT 88.9s
 D=43 T=133 m=2 Minisat22: UNSAT 80.0s
 D=44 T=136 m=2 Glucose4: UNSAT 61.2s
 D=44 T=136 m=2 Minisat22: UNSAT 47.8s
+D=45 T=139 m=2 Glucose4: UNSAT 234.5s
+D=45 T=139 m=2 Minisat22: UNSAT 207.3s
+D=46 T=142 m=2 Glucose4: UNSAT 97.9s
+D=46 T=142 m=2 Minisat22: UNSAT 71.6s
+indep sweep finished

@@ -56,10 +56,13 @@ Certificates are kept gzipped in `certs/`; `./recheck.sh` (or `./recheck.sh a b`
 * The three general theorems use only `propext`, `Classical.choice`, `Quot.sound`. The per-pair exact values also
   rely on `native_decide` (LRAT check and the colouring checks).
 
-## The three-points lemma and Theorem 18 (small D)
+## The three-points lemma, the stretch lemma and Theorem 18 (small D)
 
-* `Radolean/ThreePoints.lean`: Lemma 14 (`Rado.Three.three_points`), standard axioms only.
-* `Radolean/SmallD.lean`: Theorem 18 (`Rado.Small.no_small_D`), standard axioms only, with two inputs as hypotheses:
-  the conclusion of the window lemma for every window (`hW`) and the gap bound from the stretch lemma, Lemma 12 (`hgap`).
-  `hW_of_window` derives `hW` from `WindowStatement D T0 m`, which is the statement of `window_D` in `CertsWin/W_D.lean`.
-* `Radolean/SmallGlue4.lean`: the composition for `D = 4` (needs `certs_win/w_4.lrat`; not imported by `Radolean.lean`).
+* `Radolean/ThreePoints.lean`: Lemma 14 (`Rado.Three.three_points`).
+* `Radolean/SmallD.lean`: the counting part of Theorem 18 (`Rado.Small.no_small_D`), and `hW_of_window`, which turns
+  `WindowStatement D T0 m` (the statement of `window_D` in `CertsWin/W_D.lean`) into the window bound for every window.
+* `Radolean/Stretch.lean`: Lemma 12 (`Rado.Stretch.stretch`, and `gap` for `D <= 2a + 4`), and Theorem 18 from
+  (P), (G) and the window lemma (`Rado.Stretch.no_small_D_full`).
+* All of these use only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+* `Radolean/SmallGlue4.lean`: the composition with the certificate for `D = 4` (needs `certs_win/w_4.lrat`;
+  not imported by `Radolean.lean`).
