@@ -790,3 +790,11 @@ a=67 b=2 N=305588: lrat 23.1MB sat 85s lean 97s -> VERIFIED
 a=67 b=3 N=305722: lrat 49.6MB sat 99s lean 80s -> VERIFIED
 a=67 b=4 N=305856: lrat 29.4MB sat 64s lean 64s -> VERIFIED
 a=67 b=5 N=305990: lrat 63.9MB sat 160s lean 56s -> VERIFIED
+a=67 b=6 N=306124: lrat 27.9MB sat 68s lean 83s -> VERIFIED
+a=67 b=7 N=306258: lrat 263.4MB sat 93s lean 63s -> VERIFIED
+a=67 b=8 N=306392: lrat 70.0MB sat 140s lean 75s -> VERIFIED
+a=67 b=9 N=306526: lrat 28.1MB sat 64s lean 72s -> VERIFIED
+a=67 b=10 N=306660: lrat 84.5MB sat 167s lean 73s -> VERIFIED
+a=67 b=11 N=306794: lrat 30.5MB sat 68s lean 77s -> VERIFIED
+a=67 b=12 N=306928: lrat 57.5MB sat 172s lean 57s -> VERIFIED
+a=67 b=13 N=307062: lrat 56.3MB sat 127s lean 71s -> VERIFIED

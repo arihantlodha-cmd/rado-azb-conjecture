@@ -470,6 +470,8 @@ So there are three consecutive elements $p<q<r$ of $A_\ell\cap[0,M]$ with $r-p\l
 \[ M+1\le 3D+9n+2\beta+2\le 7D+4a+24+18m+\frac{18(M+1)}{I_0} . \]
 Hence $(M+1)(1-18/I_0)\le 7D+4a+24+18m\le 4a+418$, using $D\le46$ and $m\le4$. Since $I_0\ge37$, the left side is at least $\frac{19}{37}(a^2+a+2)$, and this exceeds $4a+418$ for every $a\ge33$. This is a contradiction.
 \end{proof}
+The proof of Theorem~\ref{thm:small} is formalised in Lean as \texttt{Rado.Small.no\_small\_D} (\texttt{Radolean/SmallD.lean}, standard axioms only), with the conclusions of Lemmas~\ref{lem:window} and~\ref{lem:stretch} as hypotheses.
+The lemma \texttt{hW\_of\_window} turns the statement proved in \texttt{W\_$D$.lean} into the first hypothesis; \texttt{SmallGlue4.lean} carries out this composition for $D=4$, and the other values of $D$ are identical.
 
 \begin{theorem}\label{thm:main}
 Conjecture~\ref{conj} is true: for all coprime integers $a>b\ge3$ with $a^2+a+b>b^2+ab$,
@@ -589,7 +591,7 @@ In all cases we computed ($a\le13$ and every $t$, and $a=16$ with $t\le13$), a m
 
 
 \section*{Artifacts and acknowledgements}
-\paragraph{Artifacts.} The Lean project \texttt{radolean} contains \texttt{Lower.lean}, \texttt{CNFDef.lean}, \texttt{Upper.lean}, \texttt{WinDef.lean}, \texttt{Window.lean}, the generated certificate modules (\texttt{Certs/} for Theorem~\ref{thm:values}, \texttt{CertsWin/} for Lemma~\ref{lem:window}) and the LRAT files.
+\paragraph{Artifacts.} The Lean project \texttt{radolean} contains \texttt{Lower.lean}, \texttt{CNFDef.lean}, \texttt{Upper.lean}, \texttt{WinDef.lean}, \texttt{Window.lean}, \texttt{ThreePoints.lean}, \texttt{SmallD.lean}, the generated certificate modules (\texttt{Certs/} for Theorem~\ref{thm:values}, \texttt{CertsWin/} for Lemma~\ref{lem:window}) and the LRAT files.
 The Python scripts for the SAT experiments and for the finite checks in Theorems~\ref{thm:large}, \ref{thm:three} and~\ref{thm:small} (\texttt{thresh2fast.py}, \texttt{swapsweep.py}, \texttt{smallD.py}) are in the accompanying repository.
 
 \paragraph{Acknowledgements.} The search programs and the Lean formalisation were developed with the assistance of an

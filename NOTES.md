@@ -462,3 +462,11 @@ THEOREM small (a >= 33): no good colouring with D <= 46. Proof: windows => one g
 MAIN THEOREM: Conj 1.1 for all admissible pairs (b>=3), and b=2 for odd a>=7: Lean a<=64; a>=65 via DM, large, three, small.
 Paper: rado3.tex new Section sec:small (lem:window, thm:small, thm:main). Also fixed slip in thm:large: "p<=a" -> "p<=a+1".
 TODO: Lean-certify all 44 windows (certwin.py 3 46), cold re-read, restructure paper (title/abstract/intro, move conjectures to remarks).
+
+## 2026-12-13 ~02:00: window lemma fully Lean-verified
+- certwin.py 3 46: all 44 VERIFIED (largest LRAT D=45, 4.3 GB, sat 505 s, lean 347 s). Negative test: w_5.lrat against wcnf 4 44 2 is rejected by native_decide. #print axioms: propext, Classical.choice, Quot.sound + native_decide aux.
+- ThreePoints.lean: Lemma 14 (three_points) in Lean, standard axioms only. Paper proof of S(delta) <= d+2n simplified to the X1/X2 version used in Lean.
+- thresh2fast 201..600 at 4.5a: 0 failures (after the p <= a+1 fix).
+- winlight_indep.py sweep (Glucose4 + MiniSat22, fresh encoding): log struct/indep_sweep.log.
+- Zenodo draft (unpublished) 25131076, reserved DOI 10.5281/zenodo.25131076. Bright Gmail draft ready (send only after Zenodo is published).
+- ~03:00: SmallD.lean (Theorem 18, inputs: window lemma + stretch gap) compiles, std axioms; SmallGlue4.lean composes the certified D=4 window theorem. Paper updated (16 pp). Stretch.lean (Lemma 12 in Lean, E/S coset proof) is WORK IN PROGRESS: 3 compile errors left (hmod rewrite at line ~197, hdxg branch goals); not imported anywhere. Zenodo draft still has the OLD zip/PDF (no SmallD); rebuild package + replace files before publishing.

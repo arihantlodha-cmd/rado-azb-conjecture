@@ -55,3 +55,11 @@ Certificates are kept gzipped in `certs/`; `./recheck.sh` (or `./recheck.sh a b`
   `Radolean/CertsSum/S_a_b.lean` like `certsum.py`. All three log to `certsum.log`.
 * The three general theorems use only `propext`, `Classical.choice`, `Quot.sound`. The per-pair exact values also
   rely on `native_decide` (LRAT check and the colouring checks).
+
+## The three-points lemma and Theorem 18 (small D)
+
+* `Radolean/ThreePoints.lean`: Lemma 14 (`Rado.Three.three_points`), standard axioms only.
+* `Radolean/SmallD.lean`: Theorem 18 (`Rado.Small.no_small_D`), standard axioms only, with two inputs as hypotheses:
+  the conclusion of the window lemma for every window (`hW`) and the gap bound from the stretch lemma, Lemma 12 (`hgap`).
+  `hW_of_window` derives `hW` from `WindowStatement D T0 m`, which is the statement of `window_D` in `CertsWin/W_D.lean`.
+* `Radolean/SmallGlue4.lean`: the composition for `D = 4` (needs `certs_win/w_4.lrat`; not imported by `Radolean.lean`).
