@@ -359,4 +359,4 @@ every 2-coloured window has h < 2D+a (was 3D-2). New thresholds (thresholds comp
  window law (now w >= 2D) => a >= 29; rigidity => a >= 38; light colour (<=2) => a >= 30;
  WEAK light colour (one of 0,1 occurs <= 5 times in [4,T-4]) => a >= 60, which with Lean a<=60 settles Conj 1.1 completely.
  (<=4 times => a>=50, <=6 times => a>=70.) Lean extension a=61..68 running (radolean/queue6.sh).
-Repo pushed (private): github.com/arihantlodha-cmd/open-problem-hunt (LRATs, .lake, PROMPT.md, refs/ excluded).
+Repos (private, one per problem): rado-azb-conjecture, rado-sum-lifting, vdw-3ap-search, sidon-search. Build + push with python3 ~/open-problem-hunt/sync_repos.py "msg" (exports to ~/research-repos).
