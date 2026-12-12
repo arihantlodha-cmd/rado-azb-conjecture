@@ -323,6 +323,11 @@ $48,45,62,85$ for $(a,b)=(20,3)$ and $D=5,10,20,40$, and $60,52,77,105$ for $(a,
 With only one of the two families the configurations become much longer, for instance $T=241$ for $(20,3)$ and $D=40$ with $(b,v,v+a)$ alone.
 For $(a,b)=(20,3)$ the largest feasible number of positions is $51,49,46,63,76,86$ for $D=3,7,10,20,30,40$, which is at most $D+2a+8$ in each case.
 For $a=25$ and $b\in\{2,3,7,12,14\}$, and for $a=31$ and $b\in\{2,3,7,13,17\}$, we computed the excess $T+1-D$ for $D\in\{3,10,a,2a,3a,4.4a\}$; it is at most $2a+8$ there.
+
+The obstruction is also short-range. Impose (P) only for pairs at distance at most $L$. For $(a,b,D)=(25,7,10)$, $(25,7,25)$, $(25,7,50)$, $(25,7,100)$, $(20,3,10)$, $(20,3,40)$, $(31,5,20)$ and $(31,5,60)$, the least $L$ for which the largest feasible $T$ does not change is $51,52,51,100,41,41,33,60$, never more than $\max(D,2a+2)$.
+With $L$ one smaller the largest feasible $T$ grows, in six of the eight cases to more than three times its value.
+So for $D\ge2a+2$ the local lemma only involves $\psi$ on $[1,D-1]$, where it takes two colours, and the single condition that colour $2$ avoids the distance $D$.
+The statements of Section~\ref{sec:rigid}, in which (G) is not used, need distances up to about $2w$ (see the remarks after Conjecture~\ref{conj:window}).
 As $b<0.62a+1$, the conjectured bound is less than $D+2.7a+9<L$. More generally, any bound of the form $T\le C'a$ for $D<4.5a$ would rule out small $D$ for large $a$, since $L\approx a^2$. Together with Theorems~\ref{thm:values} and~\ref{thm:large}, Conjecture~\ref{conj:local} would therefore prove Conjecture~\ref{conj}, and the formula for $b=2$, for all $a\ge4$ except $(a,b)=(5,2)$.
 The extremal local configurations come in two kinds.
 \begin{itemize}
@@ -420,7 +425,8 @@ If $D\le2a+3$, then $\beta\le6a+8$, and $a^2+a+1>18a+25$ for $a\ge19$. Both case
 We checked Conjecture~\ref{conj:window} by SAT (it suffices to show that $T=3w-1$ is impossible) for $3\le D\le18$ and $w\in\{3D-1,3D,4D,6D,8D\}$, and for $3\le D\le14$ and every $w$ with $2D\le w\le8D$.
 The condition $w\ge2D$ is what Proposition~\ref{prop:window} needs. In our tests the conclusion holds for all $w\ge 2D/3$ when $D\le 16$, and it fails for some $w$ between $D/2$ and $2D/3$.
 The largest $T$ we found is usually $3w-3$, and it is smaller when $D$ is a power of $2$ (for instance $T\le107$ for $D=16$ and $w=45$).
-Like the rigidity statement, the window law is false without the conditions on $\psi([1,D])$, and the unsatisfiable cores use almost every distance up to about $w+D$, so we do not expect a short local certificate.
+Like the rigidity statement, the window law is false without the conditions on $\psi([1,D])$: then two colours can be sparse with disjoint difference sets, and we found configurations with $T\ge6w$.
+Long distances are essential. For $D\le10$ and $w\in\{2D,3D\}$ the conclusion already holds if (P) is imposed only for distances at most $2w$, while with distances up to about $2w-4$ there are configurations of every length. They are periodic with period about $2w$: a background of period $2$ in two colours, and the third colour every $w-1$ positions. The full (P) excludes them because a shift by the period repeats all three colours.
 
 The data point to a statement that does not mention windows at all.
 \begin{conjecture}[light colour]\label{conj:light}

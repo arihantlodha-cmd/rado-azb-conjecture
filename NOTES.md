@@ -360,3 +360,27 @@ every 2-coloured window has h < 2D+a (was 3D-2). New thresholds (thresholds comp
  WEAK light colour (one of 0,1 occurs <= 5 times in [4,T-4]) => a >= 60, which with Lean a<=60 settles Conj 1.1 completely.
  (<=4 times => a>=50, <=6 times => a>=70.) Lean extension a=61..68 running (radolean/queue6.sh).
 Repos (private, one per problem): rado-azb-conjecture, rado-sum-lifting, vdw-3ap-search, sidon-search. Build + push with python3 ~/open-problem-hunt/sync_repos.py "msg" (exports to ~/research-repos).
+
+## 2026-12-12 ~17:40: LOCALITY (new)
+* D-only window law: (P) only for u <= 2w already gives T <= 3w-2 (D<=10, w in {2D,3D}); with u <= ~2w-4 there are periodic
+  configurations of every length (period ~2w: parity background + third colour every w-1). Scripts vdrange*.py, vdperiod.py.
+  w >> D: window law holds for w up to 20D (D=3..8 so far, wlsweepA.log). Without the D-structure it is false (freelaw.py: T>=6w).
+* Local LL: in the middle 2D of any config of length 3D, one of colours 0,1 has <= 2 points (locheavy.py, D=8,12,16).
+* AZB (G1+G2) local lemma is SHORT-RANGE: (P) only for u <= max(D, 2a+2) suffices (azbrange2.py):
+  (25,7,50):51 (25,7,25):52 (25,7,10):51 (25,7,100):100 (20,3,40):41 (20,3,10):41 (31,5,60):60 (31,5,20):33.
+  With one less, configs 3x longer than Tmax exist (except D=10 cases). Grid running: azbgrid.log.
+  => for D >= 2a+2 the local lemma only involves: A_2 avoids D; psi on [1,D-1] in {0,1}; G1/G2 on psi; distances < D.
+* Extremal AZB (25,7,50) Tmax=105: 0 1^26 0 2^50 0 1^26 0 (block type, light colour = psi(b) = r).
+* G1 consequence: F = Delta(A_c') ∩ Delta(A_c'') (c',c'' != psi(b)) is a-free. G2: same with 2a for psi(2b).
+* Idea: density/Motzkin bound sum_c mu(B_c) < 1 => T = O(L/(1-sum mu)); for the extremal psi sum ~ 0.885.
+
+## 2026-12-12 ~17:50: WINDOW METHOD for D >= n (new, partly proved)
+For D >= n: colour 2 avoids D, so U = A_0 u A_1 meets every {x, x+D}. If Umax(n) <= (n-1)/2 (max |U| in a window of n positions;
+psi on [1,n-1] two-coloured with G1,G2; no colour 2 constraint) then T <= D+n-2. Umax depends only on (a,b,n) (umax*.py).
+Data: (20,3): Umax(n)=a+5=25 for n in [46,51]; least n0 = 2a+11 -> T <= D+2a+9 for D >= 2a+11 (local lemma says D+2a+7).
+Sums trick: |A_H||A_L| <= 2n-1, so the light colour has <= 4 points (n ~ 2a..3a, a >= 28).
+LEMMA W (proved): n <= 3a, Delta(S) a-free and 2a-free => |S| <= a+1 (two pairs at distance a or 2a give v, v+a or v, v+2a;
+each class mod a has <= 3 points, pairwise a or 2a apart). => case psi(b)=psi(2b)=light colour done: |U| <= a+5.
+Case psi(b)=psi(2b)=heavy: A_H avoids b and 2b => |A_H| <= (n+2b)/3 (chains mod b, no two at chain distance 1,2).
+  With n=3a: (3a+2b)/3+4 <= (3a-1)/2 for a >= 52 (b < 0.618a).
+Cases (psi(b),psi(2b)) = (light,heavy), (heavy,light): open. Goal: n = 3a => small-D case for 3a <= D < 4.5a.
