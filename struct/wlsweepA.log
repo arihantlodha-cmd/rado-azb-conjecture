@@ -4,3 +4,5 @@ A D=5: 51 values of w in [2D,20D]: counterexamples []  73s
 A D=6: 55 values of w in [2D,20D]: counterexamples []  42s
 A D=7: 64 values of w in [2D,20D]: counterexamples []  388s
 A D=8: 69 values of w in [2D,20D]: counterexamples []  6s
+A D=9: 77 values of w in [2D,20D]: counterexamples []  2283s
+A D=10: 81 values of w in [2D,20D]: counterexamples []  465s

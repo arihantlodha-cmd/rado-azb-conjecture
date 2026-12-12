@@ -30,11 +30,12 @@ def umax(a, b, l, kb, k2b):
             best = (sum(F(j,0) in m for j in range(l)), sum(F(j,1) in m for j in range(l)))
         else: hi = mid - 1
     return lo, best
-for arg in sys.argv[1:]:
-    a, b, l = map(int, arg.split(","))
-    t0 = time.time(); out = []
-    for kb in (0, 1):
-        for k2b in (0, 1):
-            u, best = umax(a, b, l, kb, k2b)
-            out.append(f"psi(b)={kb},psi(2b)={k2b}: {u} (|A0|,|A1|)={best}")
-    print(f"a={a} b={b} n={l} [(n-1)/2={(l-1)//2}]: " + " | ".join(out) + f"  {time.time()-t0:.0f}s", flush=True)
+if __name__ == "__main__":
+ for arg in sys.argv[1:]:
+     a, b, l = map(int, arg.split(","))
+     t0 = time.time(); out = []
+     for kb in (0, 1):
+         for k2b in (0, 1):
+             u, best = umax(a, b, l, kb, k2b)
+             out.append(f"psi(b)={kb},psi(2b)={k2b}: {u} (|A0|,|A1|)={best}")
+     print(f"a={a} b={b} n={l} [(n-1)/2={(l-1)//2}]: " + " | ".join(out) + f"  {time.time()-t0:.0f}s", flush=True)

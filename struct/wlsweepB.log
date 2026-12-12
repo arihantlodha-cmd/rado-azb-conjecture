@@ -1,0 +1,25 @@
+B D=19 w=38: UNSAT ok  3s
+B D=19 w=56: UNSAT ok  8s
+B D=19 w=57: UNSAT ok  7s
+B D=20 w=40: UNSAT ok  3s
+B D=20 w=59: UNSAT ok  5s
+B D=20 w=60: UNSAT ok  5s
+B D=21 w=42: UNSAT ok  7s
+B D=21 w=62: UNSAT ok  33s
+B D=21 w=63: UNSAT ok  34s
+B D=22 w=44: UNSAT ok  5s
+B D=22 w=65: UNSAT ok  8s
+B D=22 w=66: UNSAT ok  10s
+B D=23 w=46: UNSAT ok  9s
+B D=23 w=68: UNSAT ok  23s
+B D=23 w=69: UNSAT ok  21s
+B D=24 w=48: UNSAT ok  5s
+B D=24 w=71: UNSAT ok  13s
+B D=24 w=72: UNSAT ok  14s
+B D=25 w=50: UNSAT ok  20s
+B D=25 w=74: UNSAT ok  47s
+B D=25 w=75: UNSAT ok  38s
+B D=26 w=52: UNSAT ok  9s
+B D=26 w=77: UNSAT ok  14s
+B D=26 w=78: UNSAT ok  26s
+done

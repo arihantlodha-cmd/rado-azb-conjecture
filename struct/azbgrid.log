@@ -1,0 +1,19 @@
+a=20 b=3 D=50: Tmax=95  least L making T=96 UNSAT: 53 (D=50, a=20, L-D=3)  with L-1: least UNSAT T=97  1s
+a=20 b=7 D=60: Tmax=106  least L making T=107 UNSAT: 60 (D=60, a=20, L-D=0)  with L-1: least UNSAT T=None  4s
+a=20 b=9 D=85: Tmax=132  least L making T=133 UNSAT: 85 (D=85, a=20, L-D=0)  with L-1: least UNSAT T=None  8s
+a=25 b=4 D=60: Tmax=115  least L making T=116 UNSAT: 63 (D=60, a=25, L-D=3)  with L-1: least UNSAT T=117  1s
+a=25 b=9 D=80: Tmax=136  least L making T=137 UNSAT: 80 (D=80, a=25, L-D=0)  with L-1: least UNSAT T=None  8s
+a=25 b=11 D=110: Tmax=167  least L making T=168 UNSAT: 110 (D=110, a=25, L-D=0)  with L-1: least UNSAT T=None  16s
+a=31 b=7 D=70: Tmax=137  least L making T=138 UNSAT: 73 (D=70, a=31, L-D=3)  with L-1: least UNSAT T=139  2s
+a=31 b=12 D=100: Tmax=169  least L making T=170 UNSAT: 100 (D=100, a=31, L-D=0)  with L-1: least UNSAT T=None  16s
+a=31 b=5 D=130: Tmax=199  least L making T=200 UNSAT: 130 (D=130, a=31, L-D=0)  with L-1: least UNSAT T=None  26s
+a=37 b=8 D=80: Tmax=159  least L making T=160 UNSAT: 83 (D=80, a=37, L-D=3)  with L-1: least UNSAT T=162  2s
+a=37 b=10 D=120: Tmax=201  least L making T=202 UNSAT: 120 (D=120, a=37, L-D=0)  with L-1: least UNSAT T=None  23s
+a=37 b=13 D=160: Tmax=241  least L making T=242 UNSAT: 160 (D=160, a=37, L-D=0)  with L-1: least UNSAT T=None  43s
+a=40 b=7 D=90: Tmax=175  least L making T=176 UNSAT: 93 (D=90, a=40, L-D=3)  with L-1: least UNSAT T=177  3s
+a=40 b=9 D=170: Tmax=257  least L making T=258 UNSAT: 170 (D=170, a=40, L-D=0)  with L-1: least UNSAT T=None  52s
+a=20 b=3 D=30: Tmax=75  least L making T=76 UNSAT: 42 (D=30, a=20, L-D=12)  with L-1: least UNSAT T=78  1s
+a=25 b=7 D=40: Tmax=95  least L making T=96 UNSAT: 52 (D=40, a=25, L-D=12)  with L-1: least UNSAT T=130  2s
+a=31 b=7 D=45: Tmax=112  least L making T=113 UNSAT: 64 (D=45, a=31, L-D=19)  with L-1: least UNSAT T=None  7s
+a=37 b=8 D=50: Tmax=129  least L making T=130 UNSAT: 75 (D=50, a=37, L-D=25)  with L-1: least UNSAT T=None  11s
+done

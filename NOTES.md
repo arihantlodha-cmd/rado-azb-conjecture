@@ -384,3 +384,45 @@ each class mod a has <= 3 points, pairwise a or 2a apart). => case psi(b)=psi(2b
 Case psi(b)=psi(2b)=heavy: A_H avoids b and 2b => |A_H| <= (n+2b)/3 (chains mod b, no two at chain distance 1,2).
   With n=3a: (3a+2b)/3+4 <= (3a-1)/2 for a >= 52 (b < 0.618a).
 Cases (psi(b),psi(2b)) = (light,heavy), (heavy,light): open. Goal: n = 3a => small-D case for 3a <= D < 4.5a.
+
+## 2026-12-12 ~18:10: WINDOW LEMMA at n = 3a, case status (r = psi(1), heavy H, light L <= 4 points)
+Need |A_H| <= 1.5a - 4.5 in every window of 3a positions (then T <= D+3a-2 whenever D >= 3a: small-D case done for 3a <= D < 4.5a).
+* (psi(b),psi(2b)) = (L,L): Delta(A_H) a-free and 2a-free -> Lemma W: |A_H| <= a+1.  PROVED.
+* (L,H): G1 (B_L a-free) + G2 (B_H 2a-free) => [a+1,2a-1] subset of B_H, so A_H has no distance in [a+1,2a-1]
+  => A_H in [s0,s0+a] u [y0,3a-1] with y0-2a >= ... => |A_H| <= a+2.  PROVED.
+* (H,H): A_H avoids b, 2b => chains mod b, no two at chain distance 1,2 => |A_H| <= (3a+2b)/3 <= 1.5a-4.5 for a >= 52. PROVED.
+* (H,L): A_H avoids b, Delta(A_H) 2a-free (and [a+1,2a-1] in B_L). OPEN. Pure set max (hlpure.py): a=20: 21,21,22 (b=3,7,11);
+  a=25: 28,28 (b=7,14). Pieces: span <= 2a => |S| <= a + (b-s+1)/2 or a+(s+1)/2 (chains mod b in 2a+1 positions);
+  at most one pair at distance 2a; starts of a-pairs lie in an interval of length a; ends F + far part S_B: |F|+|S_B| <= g+2.
+Optimal window (25,7,n=63, |U|=31) is case (H,L): A_h = blocks of b ones, period 2b, span < 2a, plus 4 r-points.
+Umax(n) data (umax2.log): (20,3): a+5 on [46,51], n0=2a+11; (25,7): a+6 on [58,63], n0=2a+13.
+
+## 2026-12-12 ~20:30: LEMMA P (the open piece of the window lemma)
+LEMMA P (conj, clean): S subset Z, span sigma = 2a+t with 1 <= t <= a-1 (i.e. 2a < sigma < 3a), Delta(S) and Delta(S)+2a disjoint
+  ==> |S| <= a+1.  No b needed. SAT: holds for all t, a=12,16,20 (nobspan.py), and hlspan (with b) shows max over sigma>2a is a+1.
+  FAILS for sigma >= 3a (a=10: t=11 gives 12, grows ~N/2) and FAILS for odd modulus M (oddM.py: parity sets).  So a proof must use
+  that 2a is EVEN: the self-complementary length a.  Lemma K form: two separated (or touching) pairs never have lengths summing to 2a;
+  in particular all a-pairs pairwise overlap.  Column form: rows P0,P1,P2 (x = r*a + c), |S| = a + #two-point cols - #empty cols,
+  two-point cols = a-pairs (2a-pairs impossible when sigma > 2a), so LEMMA P <=> #a-pairs <= #empty columns + 1.
+  Proven bits: t=1,2 trivial; L0={0},L2={t} case (M t-free in (t,2a): mu_t <= a-1); exceptions "a in S" and "a+t in S" exclusive.
+  For t < a/2: every type-12 column c<t has an EMPTY column c+a-t (its tau-predecessor); every type-01 column 1<=c<a-t has EMPTY c+t.
+  But the naive map collides (colmap2.py): e.g. 01-col c, empty c+t, 12-col c+2t-a. Needs a Hall-type argument.
+  Failed routes: single reflection x <-> c-x mod 2a (reflect.py: valid S with rho(c)>=2 for all odd c exist), rotation counts R(t)
+  (N_{2a-t} can be ~t), t-chain excess (needs domain-wall counting), simple deletions (break validity).
+  CONSEQUENCE (proved modulo Lemma P): window lemma at n = max(2a+b+10, 4b+27, 53) <= 3a, so NO good colouring with D >= n0,
+  improving Theorem large (4.5a) to ~2a+b+10 (<= 2.62a+11).  Cases: LL a+1, LH a+2, HH (n+2b)/3, HL span<=2a mu_b(2a+1), span>2a P.
+
+## 2026-12-12 ~21:30: LEMMA P, more reductions (no proof yet)
+* EXACT REFORMULATION: with L0 = S∩[0,t), B = (S∩(2a,sigma]) - 2a, F = (B-L0)^+ (positive parts), the hypothesis
+  Delta(S)∩(Delta(S)+2a) = ∅ is EQUIVALENT to: S is F-free, L0∩B = ∅, t,2a ∉ S. (Only the long pairs L0 x (B+2a) exceed 2a.)
+* t-CHAIN IDENTITY (exact): |S| = (2a+1+|L0|+|B|-U)/2, U = #{p in [0,2a]: p,p+t ∉ S} ("defects").
+  So LEMMA P <=> U >= |L0|+|B|-1.  Extremal sets: parity sets (evens below a wall, odds above), blocks of t with period 2t.
+* GRAPH FORM: for each G ⊆ [1,t-1] (small forbidden), Phi = {2a,t} ∪ G ∪ (2a+H), H = [1,t-1]\G.  Residual graph R = [1,sigma-1]
+  minus N(0) ∪ N(sigma): middle (t,2a) plus Lx = t-K, Rx = 2a+K, K = G∩(t-H), m = |K|.  LEMMA P <=> alpha(R) <= a-1.
+  MATCHING CERTIFICATE (matchR.py): nu(R) >= |V(R)|-(a-1) for EVERY G, a = 8,11,13 (all t) and a=16 (t<=13). So a matching proves it.
+  t-chains alone suffice iff #odd chains <= t-1-2m (always for t | a; fails e.g. t | 2a with 2a/t odd); greedy matchings fail.
+* COLUMN/CYCLE FORM: along c -> c+t (mod a) every two-point column is flanked by weight <= 1 columns (t-free + Lemma K order).
+  Claim Q (<= 1 "bad" segment 2,1,..,1,2) holds on all sampled near-max sets, but is FALSE in general (walkall.py a=12 t=8: two
+  bad segments in different cycles, |S| = 10, compensated by empty cycles). Claim Q' (bad segment uses step 0->t) false too.
+* Failed: single-step chains (chainodd2), hole deletion, double deletion (dbldel: fails sometimes), Cauchy-Davenport fold (cdcheck).
+* Literature: nothing found on "Delta(S) avoids Delta(S)+m" (search 12/12).

@@ -1,0 +1,20 @@
+a=3: max over t=1..a-1 all = a+1  0s
+a=4: max over t=1..a-1 all = a+1  0s
+a=5: max over t=1..a-1 all = a+1  0s
+a=6: max over t=1..a-1 all = a+1  0s
+a=7: max over t=1..a-1 all = a+1  0s
+a=8: max over t=1..a-1 all = a+1  0s
+a=9: max over t=1..a-1 all = a+1  0s
+a=10: max over t=1..a-1 EXCEPTIONS [(4, 10), (6, 10)]  0s
+a=11: max over t=1..a-1 EXCEPTIONS [(4, 11)]  0s
+a=12: max over t=1..a-1 all = a+1  0s
+a=13: max over t=1..a-1 EXCEPTIONS [(8, 13)]  0s
+a=14: max over t=1..a-1 EXCEPTIONS [(4, 14), (6, 14), (8, 14), (10, 14), (12, 14)]  0s
+a=15: max over t=1..a-1 EXCEPTIONS [(4, 15), (8, 15), (12, 14)]  0s
+a=16: max over t=1..a-1 EXCEPTIONS [(6, 16), (10, 16)]  1s
+a=17: max over t=1..a-1 EXCEPTIONS [(12, 16)]  1s
+a=18: max over t=1..a-1 EXCEPTIONS [(4, 18), (8, 18), (10, 17), (12, 18)]  1s
+a=19: max over t=1..a-1 EXCEPTIONS [(4, 19), (8, 18), (12, 18), (16, 19)]  2s
+a=20: max over t=1..a-1 EXCEPTIONS [(6, 20), (8, 19), (12, 19), (14, 19), (16, 20), (18, 20)]  3s
+a=21: max over t=1..a-1 EXCEPTIONS [(8, 20), (12, 21), (16, 21)]  4s
+a=22: max over t=1..a-1 EXCEPTIONS [(4, 22), (6, 22), (8, 21), (10, 22), (12, 21), (14, 22), (16, 22), (18, 21)]  6s

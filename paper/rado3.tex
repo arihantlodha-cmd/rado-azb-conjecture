@@ -21,6 +21,7 @@
 \author{Arihant Lodha}
 \date{December 2026}
 
+\newcommand{\lemPmax}{22}
 \begin{document}
 \maketitle
 
@@ -75,6 +76,7 @@ $\psi$ uses three colours on $[1,u]$. We show $D\le M$, prove the upper bound wh
 $a\ge 36$ whenever $D\ge 4.5a$.
 \item (Section~\ref{sec:rigid}.) Stretches on which the colours of $1+aj$ take only two values have length less than $\max(3D-2,\,2D+2a+2)$, and less than $2D+a$ when $D\ge2a+4$.
 With this, the remaining case $D<4.5a$ follows for $a\ge29$ from a statement about 3-colourings that involves only $D$ (Conjecture~\ref{conj:window}), which we test by SAT for $D\le18$. A related rigidity statement (Conjecture~\ref{conj:rigid}) gives $a\ge38$. A weak form of a third statement (Conjecture~\ref{conj:light}) would settle every remaining case.
+\item (Section~\ref{sec:winmethod}.) A window argument reduces the range $3a\le D<4.5a$, for $a\ge47$, to a self-contained statement about sets of integers whose difference set avoids its own translate by $2a$ (Conjecture~\ref{conj:P}), which we verify by SAT for $a\le\lemPmax$.
 \end{enumerate}
 
 \section{Preliminaries}
@@ -453,6 +455,71 @@ A third point is then impossible, since the sum of two such distances is $\equiv
 What is missing is a proof that the background stays periodic, and in phase, across the points of the third colour.
 For short middles the obstruction is local: the unsatisfiable cores use only the middle window, a few positions to its left, and the same window shifted by $D$.
 
+\section{A window method for $3a\le D<4.5a$}\label{sec:winmethod}
+
+We keep the notation of Section~\ref{sec:rigid}: $\psi([1,D-1])=\{0,1\}$, $\psi(D)=2$, $B_k=\psi^{-1}(k)$ and $A_k=f^{-1}(k)\subseteq[0,L]$. Put $U=A_0\cup A_1$.
+This section reduces the range $3a\le D<4.5a$ to a statement about a single set of integers (Conjecture~\ref{conj:P}), which we have checked by computer for $a\le\lemPmax$.
+
+\begin{lemma}\label{lem:pairs}
+Let $n\le D$. If every window of $n$ positions in $[0,L]$ contains at most $(n-1)/2$ elements of $U$, then $L\le D+n-2$.
+\end{lemma}
+\begin{proof}
+Since $\psi(D)=2$ and $D\le M$, condition (P) shows that $x$ and $x+D$ are not both in $A_2$; so $U$ meets every pair $\{x,x+D\}$ with $0\le x\le L-D$.
+If $L\ge D+n-1$, the $n$ pairs $\{x,x+D\}$ with $x\in W=[0,n-1]$ are disjoint (as $D\ge n$), so $|U\cap W|+|U\cap(W+D)|\ge n$, and one of the two windows contains more than $(n-1)/2$ elements of $U$.
+\end{proof}
+
+Now fix a window $W$ of $n\le D$ positions. Every distance inside $W$ is less than $D$, so its $\psi$-colour is $0$ or $1$.
+As in Lemma~\ref{lem:product}, the difference sets of $A_0\cap W$ and $A_1\cap W$ are disjoint, the sums $x+y$ ($x\in A_0\cap W$, $y\in A_1\cap W$) are distinct, and $|A_0\cap W|\cdot|A_1\cap W|\le 2n-1$.
+If $n\ge53$ and $|U\cap W|>(n-1)/2$, it follows that one of the two sets has at most $4$ elements: if both had at least $5$, the sum of the two sizes would be at most $5+(2n-1)/5\le(n-1)/2$.
+Call the colour of the smaller set \emph{light} ($\ell$) and the other \emph{heavy} ($h$), and let $S=A_h\cap W$. Two elements of $S$ are at a distance of colour $\ell$, so the difference set $\Delta(S)$ is contained in $B_\ell$.
+
+\begin{lemma}\label{lem:wincases}
+Let $n=3a$, and suppose $|U\cap W|>(n-1)/2$. Then $|S|\le a+1$, or $\psi(b)=\psi(2b)=h$ and $|S|\le(n+2b)/3$, or $\psi(b)=h\ne\psi(2b)$ and $\Delta(S)$ contains no two elements at distance $2a$ and $|S|\le(2a+1+b)/2$ unless the span $\max S-\min S$ exceeds $2a$.
+\end{lemma}
+\begin{proof}
+\emph{Case $\psi(b)=\psi(2b)=\ell$.} By (G1) and (G2), $B_\ell$, and so $\Delta(S)$, has no two elements at distance $a$ or $2a$. Two elements of $S$ in one residue class modulo $a$ are at distance $a$ or $2a$.
+If two classes each contained two elements, say $x<x+ka$ and $y<y+k'a$ with $x<y$, the differences $y-x$ and $y+k'a-x$ would be at distance $k'a$. A class with three elements gives the differences $a$ and $2a$. So $|S|\le a+1$.
+
+\emph{Case $\psi(b)=\ell$, $\psi(2b)=h$.} For $1\le u\le a-1$ the numbers $u,u+a,u+2a$ lie in $[1,D-1]$. If $\psi(u+a)=\ell$, then (G1) gives $\psi(u)=\psi(u+2a)=h$, contrary to (G2). So $[a+1,2a-1]\subseteq B_h$ and $\Delta(S)$ avoids $[a+1,2a-1]$.
+Let $s_0=\min S$. If $S\subseteq[s_0,s_0+a]$ then $|S|\le a+1$. Otherwise $S=P\cup Q$ with $P\subseteq[s_0,s_0+a]$ and $\emptyset\ne Q\subseteq[s_0+2a,s_0+3a-1]$, and for $p\in P$, $q\in Q$ either $q-p\ge2a$ or $q-p=a$.
+The second option forces $p=s_0+a$, $q=s_0+2a$, and then every other element is excluded except $s_0$, so $|S|\le3$.
+Otherwise $\max P+2a\le\min Q$, and $|S|\le(\max P-s_0+1)+(\max S-\min Q+1)\le(3a-1)-2a+2=a+1$.
+
+\emph{Case $\psi(b)=\psi(2b)=h$.} Then $b,2b\notin\Delta(S)$. Each residue class modulo $b$ in $W$ is a path of length $\ell_i$ (consecutive elements at distance $b$), and $S$ takes no two elements at path distance $1$ or $2$, so $|S|\le\sum_i\lceil\ell_i/3\rceil\le(n+2b)/3$.
+
+\emph{Case $\psi(b)=h$, $\psi(2b)=\ell$.} Then $b\notin\Delta(S)$, and $\Delta(S)\subseteq B_\ell$ has no two elements at distance $2a$ by (G2). If the span of $S$ is at most $2a$, the same path argument in $2a+1$ consecutive positions gives $|S|\le(2a+1+b)/2$.
+\end{proof}
+
+The only missing case is a set $S$ of span between $2a+1$ and $3a-1$ whose difference set has no two elements at distance $2a$.
+\begin{conjecture}\label{conj:P}
+Let $a\ge2$ and $1\le t\le a-1$, and let $S\subseteq[0,2a+t]$ contain $0$ and $2a+t$. If no two elements of $\Delta(S)$ differ by $2a$, then $|S|\le a+1$.
+\end{conjecture}
+
+\begin{theorem}\label{thm:winmethod}
+Assume Conjecture~\ref{conj:P}. Then for every admissible pair with $a\ge47$, no good 3-colouring of $[1,N]$ has $3a\le D<4.5a$.
+Together with Theorems~\ref{thm:values} and~\ref{thm:large}, Conjecture~\ref{conj} is then reduced to the range $D<3a$ for $a>\amaxverified$.
+\end{theorem}
+\begin{proof}
+Let $n=3a\le D$ and let $W$ be a window of $n$ positions with $|U\cap W|>(n-1)/2$. By Lemma~\ref{lem:wincases} and Conjecture~\ref{conj:P} (applied to $S-\min S$, whose span $2a+t$ has $t\le a-1$),
+$|U\cap W|\le4+\max\bigl(a+1,\lfloor(3a+2b)/3\rfloor,\lfloor(2a+1+b)/2\rfloor\bigr)$. For every admissible pair with $a\ge47$ this is at most $(3a-1)/2$ (a direct check of the finitely many pairs with $a<1500$, and $b<0.62a+1$ beyond), a contradiction.
+So Lemma~\ref{lem:pairs} applies and gives $L\le D+3a-2<7.5a$, while $L>a^2$.
+\end{proof}
+
+The threshold $3a$ is not the limit of the method. For the pairs $(20,7)$, $(20,9)$, $(25,7)$, $(25,12)$ and $(31,5)$ we computed by SAT the largest $|U\cap W|$ over all windows of $n$ positions satisfying (P) for distances below $n$, (G1), (G2) and $\psi([1,n-1])\subseteq\{0,1\}$. It drops below $n/2$ first at $n=2a+11$ or $2a+13$.
+At those $n$ the extremal windows are of the last type: $S$ consists of blocks of $b$ consecutive positions with period $2b$, span less than $2a$, plus four light points.
+For $n=2a+b+10$ the cases of Lemma~\ref{lem:wincases} all go through except the last with span above $2a$, so Conjecture~\ref{conj:P} would push the range down to $D\ge\max(2a+b+10,\,4b+27)$.
+
+\paragraph{About Conjecture~\ref{conj:P}.}
+Write $L_0=S\cap[0,t)$ and $B=(S\cap(2a,2a+t])-2a$. Only pairs from $L_0\times(B+2a)$ have length above $2a$, so the hypothesis says exactly that $L_0\cap B=\emptyset$, that $t,2a\notin S$, and that $S$ has no two elements at any distance in $F=\{y-x:\ x\in L_0,\ y\in B,\ y>x\}$; note $t\in F$.
+Counting the pairs $\{p,p+t\}$, $0\le p\le2a$, gives the identity
+\[ 2|S| = 2a+1+|L_0|+|B|-\#\{p\in[0,2a]:\ p,\,p+t\notin S\}, \]
+so the conjecture says that at least $|L_0|+|B|-1$ of these pairs miss $S$. For odd $t$ the bound is attained by the even numbers in $[0,2a-2]$ together with $2a+t$; for even $t$ it is sometimes attained (for instance by blocks of $t$ consecutive positions with period $2t$) and sometimes not.
+We verified Conjecture~\ref{conj:P} by SAT for every $a\le\lemPmax$ and every $t$.
+It is false for $t\ge a$ (the maximum then grows like half the span), and it is false with an odd number in place of $2a$ (sets of one parity), so a proof has to use that $2a$ is even.
+Equivalently, for every $G\subseteq[1,t-1]$ the graph on $[1,2a+t-1]$ whose edges join numbers at a distance in $\{t,2a\}\cup G\cup(2a+([1,t-1]\setminus G))$ has, after deleting the neighbours of $0$ and of $2a+t$, independence number at most $a-1$.
+In all cases we computed ($a\le13$ and every $t$, and $a=16$ with $t\le13$), a maximum matching of this graph already certifies the bound.
+
+\section*{Artifacts and acknowledgements}
 \paragraph{Artifacts.} The Lean project \texttt{radolean} contains \texttt{Lower.lean}, \texttt{CNFDef.lean}, \texttt{Upper.lean}, the generated certificate modules and the LRAT files.
 The Python scripts for the SAT experiments are in the accompanying repository.
 
