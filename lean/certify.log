@@ -940,3 +940,15 @@ a=72 b=5 N=379225: lrat 68.0MB sat 170s lean 86s -> VERIFIED
 a=72 b=7 N=379513: lrat 28.6MB sat 80s lean 83s -> VERIFIED
 a=72 b=11 N=380089: lrat 98.3MB sat 211s lean 87s -> VERIFIED
 a=72 b=13 N=380377: lrat 30.4MB sat 120s lean 92s -> VERIFIED
+a=72 b=17 N=380953: lrat 27.8MB sat 115s lean 91s -> VERIFIED
+a=72 b=19 N=381241: lrat 63.0MB sat 225s lean 97s -> VERIFIED
+a=72 b=23 N=381817: lrat 34.6MB sat 136s lean 94s -> VERIFIED
+a=72 b=25 N=382105: lrat 35.3MB sat 118s lean 95s -> VERIFIED
+a=72 b=29 N=382681: lrat 30.8MB sat 115s lean 84s -> VERIFIED
+a=72 b=31 N=382969: lrat 262.2MB sat 553s lean 100s -> VERIFIED
+a=72 b=35 N=383545: lrat 30.2MB sat 110s lean 87s -> VERIFIED
+a=72 b=37 N=383833: lrat 28.0MB sat 101s lean 85s -> VERIFIED
+a=72 b=41 N=384409: lrat 39.1MB sat 130s lean 85s -> VERIFIED
+a=72 b=43 N=384697: lrat 33.1MB sat 116s lean 85s -> VERIFIED
+queue7: a=72 done 09:28
+queue7: finished
